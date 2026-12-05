@@ -17,8 +17,6 @@
 
 ---
 
-## 🎬 SpectraDesk Walkthrough (Video with Audio)
-
 <div align="center">
 
 [![SpectraDesk Walkthrough](public/spectradesk-demo.gif)](public/spectradesk-demo.mp4)
@@ -50,6 +48,24 @@ flowchart LR
     G --> H
     H --> I["📬 Student Inbox<br/>Personalized Attachment + Mission HUD"]
 ```
+
+---
+
+## 🪪 Live Credential & Email Delivery Demo
+
+<div align="center">
+
+[![How to Use SpectraDesk with Credentials and Email Delivery](public/spectradesk-howto.gif)](public/spectradesk-howto.mp4)
+
+**[▶ Watch Credentials & Email Delivery Video (MP4) →](public/spectradesk-howto.mp4)**
+
+<br />
+
+### 📬 Generated Email Output
+
+<img src="public/generated-email-screenshot.jpg" alt="Generated SpectraDesk Email Screenshot" width="380" />
+
+</div>
 
 ---
 
