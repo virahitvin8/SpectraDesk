@@ -20,10 +20,10 @@ export interface EmailDeliveryResult {
 }
 
 /**
- * Gmail attachments are capped at 25 MB total; base64 encoding adds ~33% overhead,
- * so raw blobs above ~18 MB will exceed the Apps Script / Gmail payload limit.
+ * Google Apps Script doPost + Utilities.base64Decode reliably handles payloads
+ * up to ~8 MB (~6 MB raw file before base64 expansion).
  */
-const MAX_RAW_ATTACHMENT_BYTES = 18 * 1024 * 1024;
+const MAX_RAW_ATTACHMENT_BYTES = 6 * 1024 * 1024;
 
 export const EMAIL_SETUP_GUIDE = [
   'Gmail delivery is not configured yet because VITE_EMAIL_WEBHOOK_URL is empty.',
@@ -115,19 +115,19 @@ export async function sendAssignmentEmail(
     parsed = null;
   }
 
-  if (!response.ok || (parsed && parsed.ok === false)) {
+  if (!response.ok || !parsed || parsed.ok !== true) {
     return {
       ok: false,
       configured: true,
       message:
         parsed?.error ||
-        `Email request failed with HTTP ${response.status}. Verify your Apps Script Web App deployment URL.`,
+        `Email request failed (HTTP ${response.status}).`,
     };
   }
 
   return {
     ok: true,
     configured: true,
-    message: parsed?.message || 'Email sent successfully via Gmail.',
+    message: parsed.message || 'Email sent successfully via Gmail.',
   };
 }

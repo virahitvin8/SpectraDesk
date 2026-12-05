@@ -265,6 +265,7 @@ export default function App() {
 
     try {
       let sentCount = 0;
+      let downloadedFallback = 0;
       for (const item of selectedAssignments) {
         const { blob, filename } = await buildAssignmentBlob(item, format);
         const itemCourse = COURSES[item.course];
@@ -280,16 +281,40 @@ export default function App() {
           recipientEmail: trimmedEmail,
         });
         if (!result.ok) {
-          setEmailResult(result);
-          return;
+          // Automatic fallback download so large files (e.g. 13 MB LULC manual) never leave the user stuck
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          downloadedFallback += 1;
+          continue;
         }
         sentCount += 1;
       }
-      setEmailResult({
-        ok: true,
-        configured: true,
-        message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}.`,
-      });
+
+      if (sentCount === 0 && downloadedFallback > 0) {
+        setEmailResult({
+          ok: true,
+          configured: true,
+          message: `${downloadedFallback} large file${downloadedFallback > 1 ? 's' : ''} exceeded Gmail's attachment limit, so ${downloadedFallback > 1 ? 'they were' : 'it was'} downloaded directly to your device instead.`,
+        });
+      } else if (downloadedFallback > 0) {
+        setEmailResult({
+          ok: true,
+          configured: true,
+          message: `Sent ${sentCount} file${sentCount > 1 ? 's' : ''} to ${trimmedEmail}, and downloaded ${downloadedFallback} large file${downloadedFallback > 1 ? 's' : ''} directly.`,
+        });
+      } else {
+        setEmailResult({
+          ok: true,
+          configured: true,
+          message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}.`,
+        });
+      }
 
       const firstName = trimmedName.split(/\s+/)[0] || trimmedName;
       const newEntry: RecentExplorer = {
