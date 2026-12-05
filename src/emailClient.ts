@@ -33,8 +33,12 @@ export const EMAIL_SETUP_GUIDE = [
   '3. Rebuild and redeploy the site.',
 ].join('\n');
 
+const DEFAULT_EMAIL_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbzRHFrRSFYccxehCS62n9M0nW_uFdt3reehapFqMMQhy4LdsrMa4igLNh0v_aBfnGwN/exec';
+
 export function getEmailWebhookUrl(): string {
-  return (import.meta.env.VITE_EMAIL_WEBHOOK_URL ?? '').trim();
+  const envUrl = (import.meta.env.VITE_EMAIL_WEBHOOK_URL ?? '').trim();
+  return envUrl || DEFAULT_EMAIL_WEBHOOK_URL;
 }
 
 export function isEmailDeliveryConfigured(): boolean {

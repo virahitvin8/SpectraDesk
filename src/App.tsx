@@ -5,9 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  ChevronRight,
   Download,
-  FileText,
   FileType2,
   Github,
   GraduationCap,
@@ -17,12 +15,15 @@ import {
   Orbit,
   Pause,
   Play,
+  Plus,
   Radio,
   ScanLine,
   Send,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import {
+  ASSIGNMENTS,
   COURSE_ORDER,
   COURSES,
   DEFAULT_DEGREE,
@@ -82,7 +83,8 @@ function staggerStyle(index: number): CSSProperties {
 
 export default function App() {
   const [course, setCourse] = useState<CourseKey>('RGIS803');
-  const [topicId, setTopicId] = useState<string>(assignmentsFor('RGIS803')[0].id);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [previewId, setPreviewId] = useState<string>(assignmentsFor('RGIS803')[0].id);
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
   const [format, setFormat] = useState<FormatKind>('pdf');
   const [name, setName] = useState('');
@@ -92,7 +94,7 @@ export default function App() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState<BusyKind>(null);
   const [error, setError] = useState('');
-  const [generated, setGenerated] = useState<GeneratedFile | null>(null);
+  const [generatedList, setGeneratedList] = useState<GeneratedFile[]>([]);
   const [emailResult, setEmailResult] = useState<EmailDeliveryResult | null>(null);
   const [motion, setMotion] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -100,26 +102,39 @@ export default function App() {
 
   const courseInfo = COURSES[course];
   const courseTopics = assignmentsFor(course);
-  const selected: AssignmentTopic =
-    courseTopics.find((t) => t.id === topicId) ?? courseTopics[0];
+  const availableTopics = courseTopics.filter((t) => !selectedIds.includes(t.id));
+  const selectedAssignments = selectedIds
+    .map((id) => ASSIGNMENTS.find((a) => a.id === id))
+    .filter((a): a is AssignmentTopic => Boolean(a));
 
-  const displayDate = formatDate(date, selected.date);
+  const previewAssignment: AssignmentTopic =
+    ASSIGNMENTS.find((t) => t.id === previewId) ??
+    selectedAssignments[0] ??
+    courseTopics[0];
+  const previewCourseInfo = COURSES[previewAssignment.course];
+
+  const displayDate = formatDate(date, previewAssignment.date);
   const trimmedName = name.trim();
   const trimmedPid = pid.trim();
-  const ready = trimmedName.length >= 2 && trimmedPid.length >= 2 && consent;
+  const trimmedEmail = recipientEmail.trim();
+  const ready =
+    trimmedName.length >= 2 &&
+    trimmedPid.length >= 2 &&
+    consent &&
+    selectedAssignments.length > 0;
   const emailConfigured = isEmailDeliveryConfigured();
 
-  const groups = courseTopics.reduce<Record<string, AssignmentTopic[]>>((acc, item) => {
+  const groups = availableTopics.reduce<Record<string, AssignmentTopic[]>>((acc, item) => {
     (acc[item.group] ??= []).push(item);
     return acc;
   }, {});
 
   // Revoke object URLs when they are replaced or the page unloads.
   useEffect(() => {
-    if (!generated) return;
-    const url = generated.url;
-    return () => URL.revokeObjectURL(url);
-  }, [generated]);
+    if (generatedList.length === 0) return;
+    const urls = generatedList.map((g) => g.url);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [generatedList]);
 
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
@@ -147,54 +162,78 @@ export default function App() {
   }, [motion, course]);
 
   function clearOutputs() {
-    setGenerated(null);
+    setGeneratedList([]);
     setEmailResult(null);
     setError('');
   }
 
   function chooseCourse(next: CourseKey) {
     setCourse(next);
-    setTopicId(assignmentsFor(next)[0].id);
+    const firstAvailable = assignmentsFor(next).find((t) => !selectedIds.includes(t.id));
+    if (firstAvailable && selectedIds.length === 0) {
+      setPreviewId(firstAvailable.id);
+    }
     clearOutputs();
   }
 
-  function chooseTopic(id: string) {
-    setTopicId(id);
+  function addAssignment(id: string) {
+    setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setPreviewId(id);
     clearOutputs();
   }
 
-  async function buildSelectedBlob(kind: FormatKind): Promise<{ blob: Blob; filename: string }> {
+  function removeAssignment(id: string) {
+    setSelectedIds((prev) => {
+      const next = prev.filter((item) => item !== id);
+      if (previewId === id) {
+        setPreviewId(next[0] ?? assignmentsFor(course)[0].id);
+      }
+      return next;
+    });
+    clearOutputs();
+  }
+
+  async function buildAssignmentBlob(
+    item: AssignmentTopic,
+    kind: FormatKind,
+  ): Promise<{ blob: Blob; filename: string }> {
+    const itemDate = formatDate(date, item.date);
     const details = {
       name: trimmedName,
       pid: trimmedPid,
-      date: displayDate,
+      date: itemDate,
       degree,
     };
     const blob =
       kind === 'pdf'
-        ? await generatePersonalizedPdf(selected, details)
-        : await generatePersonalizedDocx(selected, details);
-    const filename = `SHUATS-${selected.course}-${fileStem(trimmedName)}.${kind}`;
+        ? await generatePersonalizedPdf(item, details)
+        : await generatePersonalizedDocx(item, details);
+    const shortSlug = item.id.replace(/[^a-zA-Z0-9]+/g, '-');
+    const filename = `SHUATS-${item.course}-${shortSlug}-${fileStem(trimmedName)}.${kind}`;
     return { blob, filename };
   }
 
   async function handleDownload(kind: FormatKind = format) {
-    if (!selected || !ready) return;
+    if (!ready) return;
     setBusy(kind);
     setError('');
-    setGenerated(null);
+    setGeneratedList([]);
 
     try {
-      const { blob, filename } = await buildSelectedBlob(kind);
-      const url = URL.createObjectURL(blob);
-      setGenerated({ kind, url, size: blob.size, filename });
+      const created: GeneratedFile[] = [];
+      for (const item of selectedAssignments) {
+        const { blob, filename } = await buildAssignmentBlob(item, kind);
+        const url = URL.createObjectURL(blob);
+        created.push({ kind, url, size: blob.size, filename });
 
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      setGeneratedList(created);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not prepare the file.');
     } finally {
@@ -203,25 +242,46 @@ export default function App() {
   }
 
   async function handleSendEmail() {
-    if (!selected || !ready) return;
+    if (!ready) return;
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setEmailResult({
+        ok: false,
+        configured: emailConfigured,
+        message: 'Please enter a valid email address to receive your assignments.',
+      });
+      return;
+    }
     setBusy('email');
     setError('');
     setEmailResult(null);
 
     try {
-      const { blob, filename } = await buildSelectedBlob(format);
-      const result = await sendAssignmentEmail({
-        studentName: trimmedName,
-        pid: trimmedPid,
-        degree,
-        course: courseInfo.fullLabel,
-        assignment: selected.title,
-        attachmentType: format === 'pdf' ? 'PDF' : 'DOCX',
-        fileName: filename,
-        blob,
-        recipientEmail: recipientEmail.trim() || undefined,
+      let sentCount = 0;
+      for (const item of selectedAssignments) {
+        const { blob, filename } = await buildAssignmentBlob(item, format);
+        const itemCourse = COURSES[item.course];
+        const result = await sendAssignmentEmail({
+          studentName: trimmedName,
+          pid: trimmedPid,
+          degree,
+          course: itemCourse.fullLabel,
+          assignment: item.title,
+          attachmentType: format === 'pdf' ? 'PDF' : 'DOCX',
+          fileName: filename,
+          blob,
+          recipientEmail: trimmedEmail,
+        });
+        if (!result.ok) {
+          setEmailResult(result);
+          return;
+        }
+        sentCount += 1;
+      }
+      setEmailResult({
+        ok: true,
+        configured: true,
+        message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}.`,
       });
-      setEmailResult(result);
     } catch (cause) {
       setEmailResult({
         ok: false,
@@ -375,39 +435,45 @@ export default function App() {
                 })}
               </div>
 
-              <div className="section-kicker topic-kicker">02 / CHOOSE THE ASSIGNMENT</div>
-              <h2 className="section-title">What are you submitting?</h2>
+              <div className="section-kicker topic-kicker">02 / CHOOSE ASSIGNMENTS</div>
+              <h2 className="section-title">Click to add to your list</h2>
 
-              <div className="topic-groups">
-                {Object.entries(groups).map(([group, items]) => (
-                  <div className="topic-group" key={group}>
-                    <div className="topic-group-head">
-                      <span>{group}</span>
-                      <span>{items.length}</span>
-                    </div>
-                    {items.map((item, index) => {
-                      const active = selected.id === item.id;
-                      return (
+              {Object.keys(groups).length === 0 ? (
+                <div className="panel" style={{ padding: '18px', marginTop: '14px' }}>
+                  <p className="empty-basket">
+                    All assignments in <strong>{courseInfo.code}</strong> are in your
+                    Selected Assignments list. Click <strong>×</strong> on any item in
+                    Selected Assignments to move it back here.
+                  </p>
+                </div>
+              ) : (
+                <div className="topic-groups">
+                  {Object.entries(groups).map(([group, items]) => (
+                    <div className="topic-group" key={group}>
+                      <div className="topic-group-head">
+                        <span>{group}</span>
+                        <span>{items.length}</span>
+                      </div>
+                      {items.map((item, index) => (
                         <button
                           type="button"
                           key={item.id}
-                          className={`topic-card reveal ${active ? 'selected' : ''}`}
+                          className="topic-card reveal revealed"
                           style={staggerStyle(index)}
-                          onClick={() => chooseTopic(item.id)}
-                          aria-pressed={active}
+                          onClick={() => addAssignment(item.id)}
                         >
                           <span className="topic-num">{String(index + 1).padStart(2, '0')}</span>
                           <span className="topic-text">
                             <strong>{item.shortTitle}</strong>
                             <small>{item.studyArea}</small>
                           </span>
-                          <ChevronRight size={18} className="topic-arrow" />
+                          <Plus size={18} className="topic-arrow" />
                         </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <aside className="personalize">
@@ -416,17 +482,52 @@ export default function App() {
                 <h2 className="section-title">Make it yours.</h2>
 
                 <div className="auto-course">
-                  <span className="tag tag-live">AUTO COURSE</span>
+                  <span className="tag tag-live">ACTIVE SUBJECT</span>
                   <p>{courseInfo.fullLabel}</p>
-                  <small>Course code and title are taken from your selection.</small>
+                  <small>Switch subjects on the left to add from both RGIS 803 &amp; 804.</small>
                 </div>
 
-                <div className="picked-assignment">
-                  <FileText size={20} />
-                  <div>
-                    <span>SELECTED ASSIGNMENT</span>
-                    <p>{selected.shortTitle}</p>
+                <div className="selected-basket">
+                  <div className="selected-basket-head">
+                    <span>Selected Assignments</span>
+                    <span>{selectedAssignments.length}</span>
                   </div>
+                  {selectedAssignments.length === 0 ? (
+                    <p className="empty-basket">
+                      No assignments selected yet. Click any assignment on the left to add it here.
+                    </p>
+                  ) : (
+                    <div className="selected-list">
+                      {selectedAssignments.map((item) => {
+                        const isPreviewing = previewAssignment.id === item.id;
+                        return (
+                          <div
+                            key={item.id}
+                            className={`selected-item ${isPreviewing ? 'previewing' : ''}`}
+                          >
+                            <button
+                              type="button"
+                              className="selected-item-btn"
+                              onClick={() => setPreviewId(item.id)}
+                              title="Click to preview front page"
+                            >
+                              <span className="selected-item-code">{COURSES[item.course].code}</span>
+                              <span className="selected-item-title">{item.shortTitle}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="remove-chip-btn"
+                              aria-label={`Remove ${item.shortTitle}`}
+                              title="Cancel and return to Choose Assignments"
+                              onClick={() => removeAssignment(item.id)}
+                            >
+                              <X size={15} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <form onSubmit={onSubmit} className="form-fields">
@@ -570,17 +671,15 @@ export default function App() {
                   <div className="email-box">
                     <div className="email-box-head">
                       <span>
-                        <Mail size={14} /> Email delivery
+                        <Mail size={14} /> Direct Email Delivery
                       </span>
-                      <span className={`tag ${emailConfigured ? 'tag-live' : ''}`}>
-                        {emailConfigured ? 'GMAIL READY' : 'SETUP NEEDED'}
-                      </span>
+                      <span className="tag tag-live">AUTO GMAIL</span>
                     </div>
                     <div className="email-row">
                       <input
                         type="email"
-                        placeholder="Recipient email (optional)"
-                        aria-label="Recipient email (optional)"
+                        placeholder="Enter your email address"
+                        aria-label="Enter your email address"
                         value={recipientEmail}
                         onChange={(event) => {
                           setRecipientEmail(event.target.value);
@@ -599,7 +698,7 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            <Send size={15} /> Send {format.toUpperCase()}
+                            <Send size={15} /> Email {format.toUpperCase()}
                           </>
                         )}
                       </button>
@@ -610,36 +709,38 @@ export default function App() {
                         role="status"
                       >
                         {emailResult.message}
-                        {emailResult.setupInstructions ? (
-                          <>
-                            <br />
-                            <small>{emailResult.setupInstructions}</small>
-                          </>
-                        ) : null}
                       </p>
                     )}
                   </div>
 
                   {!ready && (
                     <p className="ready-hint">
-                      <ArrowUpRight size={14} /> Add your name, PID and tick the
-                      confirmation to unlock download and email.
+                      <ArrowUpRight size={14} /> Select at least 1 assignment, add your
+                      name, PID and tick the confirmation to unlock download and email.
                     </p>
                   )}
                 </form>
 
-                {generated && (
+                {generatedList.length > 0 && (
                   <div className="success fade-slide-in" role="status">
                     <p>
-                      <CheckCircle2 size={17} /> Your{' '}
-                      {generated.kind === 'pdf' ? 'PDF' : 'Word file'} is ready
+                      <CheckCircle2 size={17} /> {generatedList.length}{' '}
+                      {generatedList[0].kind === 'pdf' ? 'PDF' : 'Word'}{' '}
+                      {generatedList.length > 1 ? 'files are' : 'file is'} ready
                     </p>
-                    <a className="mini-link" href={generated.url} download={generated.filename}>
-                      Save {generated.filename} · {prettySize(generated.size)}
-                    </a>
+                    {generatedList.map((g) => (
+                      <a
+                        key={g.filename}
+                        className="mini-link"
+                        href={g.url}
+                        download={g.filename}
+                      >
+                        Save {g.filename} · {prettySize(g.size)}
+                      </a>
+                    ))}
                     <small>
-                      The download should have started automatically. If your browser
-                      blocked it, use the link above.
+                      Your downloads should start automatically. Use the links above if
+                      your browser blocked multiple downloads.
                     </small>
                   </div>
                 )}
@@ -657,8 +758,8 @@ export default function App() {
               </div>
 
               <FrontPagePreview
-                assignment={selected}
-                course={courseInfo}
+                assignment={previewAssignment}
+                course={previewCourseInfo}
                 student={{ name: trimmedName, pid: trimmedPid, date: displayDate, degree }}
               />
             </aside>
