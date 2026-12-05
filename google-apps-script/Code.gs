@@ -13,7 +13,7 @@
  */
 
 const OWNER_EMAIL = 'akshitvinay4636@gmail.com';
-const PORTAL_NAME = 'SpectraDesk — SHUATS Assignment Portal';
+const PORTAL_NAME = 'SpectraDesk — Assignment Portal';
 const SITE_URL = 'https://virahitvin8.github.io/SpectraDesk/#top';
 const SEVA_GIS_URL = 'https://github.com/virahitvin8/seva-gis';
 const SEVA_GIS_LOGO_URL = 'https://virahitvin8.github.io/SpectraDesk/seva-gis-logo.png';
@@ -85,7 +85,7 @@ function doPost(e) {
     const plainBody = [
       `HEY THERE, ${studentName.toUpperCase()}! 👋⚡`,
       'Welcome to SpectraDesk!',
-      'Thanks a ton for stopping by and giving our platform a try. We hope you had an awesome experience! 💜',
+      'Thank you for visiting SpectraDesk — Assignment Portal. Your personalized assignment is attached!',
       '',
       '━━━━━━━━━━━━━━━━━━━━━━',
       '🎮 MISSION STATUS: COMPLETE',
@@ -125,13 +125,13 @@ function doPost(e) {
           <!-- Top Mission Banner -->
           <div style="background: linear-gradient(135deg, #059669 0%, #0284c7 100%); padding: 26px 24px; color: #ffffff;">
             <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9;">
-              ⚡ SPECTRADESK · SHUATS GEOTECH PORTAL
+              ⚡ SPECTRADESK · ASSIGNMENT PORTAL
             </div>
             <h1 style="margin: 8px 0 6px; font-size: 24px; line-height: 1.25;">
               HEY THERE, ${escapeHtml(studentName.toUpperCase())}! 👋⚡
             </h1>
             <p style="margin: 0; font-size: 15px; opacity: 0.95;">
-              Welcome to <strong>SpectraDesk</strong>! Thanks a ton for stopping by and giving our platform a try. We hope you had an awesome experience! 💜
+              Welcome to <strong>SpectraDesk</strong>! Thank you for visiting <strong>SpectraDesk — Assignment Portal</strong>. Your personalized assignment is attached! 💜
             </p>
           </div>
 
