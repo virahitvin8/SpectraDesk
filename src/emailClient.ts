@@ -20,10 +20,10 @@ export interface EmailDeliveryResult {
 }
 
 /**
- * Google Apps Script doPost + Utilities.base64Decode reliably handles payloads
- * up to ~8 MB (~6 MB raw file before base64 expansion).
+ * Gmail attachments are capped at 25 MB total; base64 encoding adds ~33% overhead,
+ * so raw blobs up to ~15 MB fit safely within the limit.
  */
-const MAX_RAW_ATTACHMENT_BYTES = 6 * 1024 * 1024;
+const MAX_RAW_ATTACHMENT_BYTES = 15 * 1024 * 1024;
 
 export const EMAIL_SETUP_GUIDE = [
   'Gmail delivery is not configured yet because VITE_EMAIL_WEBHOOK_URL is empty.',
