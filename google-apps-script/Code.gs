@@ -84,43 +84,43 @@ function doPost(e) {
     const decodedBytes = Utilities.base64Decode(fileBase64);
     const attachmentBlob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    const subject = `⚡ [SpectraDesk] Mission Complete! Your ${attachmentType} Drop is Ready (${studentName} · ${pid})`;
+    const subject = `[SpectraDesk] Your ${attachmentType} Assignment is Ready (${studentName} · ${pid})`;
 
     const plainBody = [
-      `HEY THERE, ${studentName.toUpperCase()}! 👋⚡`,
+      `HEY THERE, ${studentName.toUpperCase()}!`,
       'Welcome to SpectraDesk!',
       'Thank you for visiting SpectraDesk — Assignment Portal. Your personalized assignment is attached!',
       '',
-      '━━━━━━━━━━━━━━━━━━━━━━',
-      '🎮 MISSION STATUS: COMPLETE',
-      '━━━━━━━━━━━━━━━━━━━━━━',
-      '🟢 Platform Access: Successful',
-      '🟢 Experience: Unlocked',
-      '🟢 Files & Attachments: Ready!',
+      '----------------------',
+      'MISSION STATUS: COMPLETE',
+      '----------------------',
+      '[OK] Platform Access: Successful',
+      '[OK] Experience: Unlocked',
+      '[OK] Files & Attachments: Ready!',
       '',
-      '🎁 YOUR REWARDS HAVE ARRIVED!',
+      'YOUR REWARDS HAVE ARRIVED!',
       'Your attachments are ready and waiting for you below. Go ahead and check them out!',
       '',
-      '━━━━━━━━━━━━━━━━━━━━━━',
-      "🏆 YOU'VE UNLOCKED YOUR FILE DROP",
-      '━━━━━━━━━━━━━━━━━━━━━━',
-      `👤 Explorer       : ${studentName} (${pid})`,
-      `🎓 Programme      : ${degree}`,
-      `📚 Course         : ${course}`,
-      `📄 Assignment     : ${assignment}`,
-      `📦 Format         : ${attachmentType} (${fileName})`,
+      '----------------------',
+      "YOU'VE UNLOCKED YOUR FILE DROP",
+      '----------------------',
+      `Explorer   : ${studentName} (${pid})`,
+      `Programme  : ${degree}`,
+      `Course     : ${course}`,
+      `Assignment : ${assignment}`,
+      `Format     : ${attachmentType} (${fileName})`,
       '',
-      '📂 Your Attachments → Check below',
-      '✨ Your next adventure → Just getting started!',
+      'Your Attachments -> Check below',
+      'Your next adventure -> Just getting started!',
       '',
       `Thanks again for choosing SpectraDesk: ${SITE_URL}`,
-      `🌍 Also visit Seva GIS (Open-Source GIS Portal): ${SEVA_GIS_URL}`,
+      `Also visit Seva GIS (Open-Source GIS Portal): ${SEVA_GIS_URL}`,
       '',
-      'Keep exploring. Keep creating. Stay spectacular! 🌟',
+      'Keep exploring. Keep creating. Stay spectacular!',
       'THE SPECTRADESK TEAM',
       'Your workspace. Your tools. Your creativity.',
-      '━━━━━━━━━━━━━━━━━━━━━━',
-      '⚡ END OF TRANSMISSION ⚡',
+      '----------------------',
+      'END OF TRANSMISSION',
     ].join('\n');
 
     const htmlBody = `
@@ -129,13 +129,13 @@ function doPost(e) {
           <!-- Top Mission Banner -->
           <div style="background: linear-gradient(135deg, #059669 0%, #0284c7 100%); padding: 26px 24px; color: #ffffff;">
             <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9;">
-              ⚡ SPECTRADESK · ASSIGNMENT PORTAL
+              &#9889; SPECTRADESK &middot; ASSIGNMENT PORTAL
             </div>
             <h1 style="margin: 8px 0 6px; font-size: 24px; line-height: 1.25;">
-              HEY THERE, ${escapeHtml(studentName.toUpperCase())}! 👋⚡
+              HEY THERE, ${escapeHtml(studentName.toUpperCase())}! &#128075;&#9889;
             </h1>
             <p style="margin: 0; font-size: 15px; opacity: 0.95;">
-              Welcome to <strong>SpectraDesk</strong>! Thank you for visiting <strong>SpectraDesk — Assignment Portal</strong>. Your personalized assignment is attached! 💜
+              Welcome to <strong>SpectraDesk</strong>! Thank you for visiting <strong>SpectraDesk &mdash; Assignment Portal</strong>. Your personalized assignment is attached! &#128156;
             </p>
           </div>
 
@@ -143,19 +143,19 @@ function doPost(e) {
             <!-- Mission Status HUD -->
             <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
               <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #059669; margin-bottom: 10px;">
-                🎮 MISSION STATUS: COMPLETE
+                &#127918; MISSION STATUS: COMPLETE
               </div>
               <div style="font-size: 14px; line-height: 1.8; color: #1e293b;">
-                🟢 <strong>Platform Access:</strong> Successful<br>
-                🟢 <strong>Experience:</strong> Unlocked<br>
-                🟢 <strong>Files &amp; Attachments:</strong> Ready!
+                &#128994; <strong>Platform Access:</strong> Successful<br>
+                &#128994; <strong>Experience:</strong> Unlocked<br>
+                &#128994; <strong>Files &amp; Attachments:</strong> Ready!
               </div>
             </div>
 
             <!-- Rewards Banner -->
             <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
               <div style="font-size: 14px; font-weight: 800; color: #065f46; margin-bottom: 4px;">
-                🎁 YOUR REWARDS HAVE ARRIVED!
+                &#127873; YOUR REWARDS HAVE ARRIVED!
               </div>
               <p style="margin: 0; font-size: 13.5px; color: #047857;">
                 Your personalized attachments are ready and waiting for you below. Go ahead and check them out!
@@ -165,7 +165,7 @@ function doPost(e) {
             <!-- File Drop Card -->
             <div style="border: 1.5px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 20px;">
               <div style="background: #0f172a; color: #ffffff; padding: 10px 16px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em;">
-                🏆 YOU'VE UNLOCKED YOUR FILE DROP
+                &#127942; YOU'VE UNLOCKED YOUR FILE DROP
               </div>
               <table style="border-collapse: collapse; width: 100%; font-size: 13.5px;">
                 <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700; width: 34%;">Student Name</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(studentName)}</td></tr>
@@ -173,11 +173,11 @@ function doPost(e) {
                 <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Programme</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(degree)}</td></tr>
                 <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Course</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(course)}</td></tr>
                 <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Assignment</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(assignment)}</td></tr>
-                <tr><td style="padding: 8px 14px; background: #f8fafc; font-weight: 700;">Attachment</td><td style="padding: 8px 14px;"><strong>${escapeHtml(attachmentType)}</strong> · ${escapeHtml(fileName)}</td></tr>
+                <tr><td style="padding: 8px 14px; background: #f8fafc; font-weight: 700;">Attachment</td><td style="padding: 8px 14px;"><strong>${escapeHtml(attachmentType)}</strong> &middot; ${escapeHtml(fileName)}</td></tr>
               </table>
               <div style="padding: 12px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 13px; color: #334155;">
-                📂 <strong>Your Attachments</strong> → Check below<br>
-                ✨ <strong>Your next adventure</strong> → Just getting started!
+                &#128194; <strong>Your Attachments</strong> &rarr; Check below<br>
+                &#10024; <strong>Your next adventure</strong> &rarr; Just getting started!
               </div>
             </div>
 
@@ -185,20 +185,20 @@ function doPost(e) {
             <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid #bae6fd; background: #f0f9ff; border-radius: 12px; margin-bottom: 20px;">
               <img src="${SEVA_GIS_LOGO_URL}" alt="Seva GIS" width="48" height="48" style="border-radius: 10px; background: #ffffff; border: 1px solid #cbd5e1; padding: 4px; display: block;" />
               <div style="font-size: 13px; line-height: 1.5;">
-                <div style="font-weight: 800; color: #0369a1;">🌍 Visit Seva GIS</div>
+                <div style="font-weight: 800; color: #0369a1;">&#127757; Visit Seva GIS</div>
                 <div style="color: #334155;">Explore our open-source GIS portal &amp; geospatial tools!</div>
-                <a href="${SEVA_GIS_URL}" style="color: #0284c7; font-weight: 700; text-decoration: none;">Open Seva GIS →</a>
+                <a href="${SEVA_GIS_URL}" style="color: #0284c7; font-weight: 700; text-decoration: none;">Open Seva GIS &rarr;</a>
               </div>
             </div>
 
             <!-- Footer -->
             <div style="text-align: center; font-size: 13px; color: #475569; line-height: 1.7; border-top: 1px solid #e2e8f0; padding-top: 18px;">
               Thanks again for choosing <a href="${SITE_URL}" style="color: #059669; font-weight: 700; text-decoration: none;">SpectraDesk</a>.<br>
-              Keep exploring. Keep creating. Stay spectacular! 🌟<br><br>
+              Keep exploring. Keep creating. Stay spectacular! &#127775;<br><br>
               <strong style="color: #0f172a;">THE SPECTRADESK TEAM</strong><br>
               <span style="font-size: 12px;">Your workspace. Your tools. Your creativity.</span><br>
               <div style="margin-top: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #64748b;">
-                ⚡ END OF TRANSMISSION ⚡
+                &#9889; END OF TRANSMISSION &#9889;
               </div>
             </div>
           </div>
