@@ -2,17 +2,13 @@ import { useEffect, useState, type CSSProperties, type FormEvent, type PointerEv
 import {
   AlertTriangle,
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  Download,
   FileType2,
   Github,
   GraduationCap,
   Layers3,
   Loader2,
-  Mail,
-  Orbit,
   Pause,
   Play,
   Plus,
@@ -40,19 +36,10 @@ import {
   sendAssignmentEmail,
   type EmailDeliveryResult,
 } from './emailClient';
-import { ExplorerScene } from './components/ExplorerScene';
-import { FrontPagePreview } from './components/FrontPagePreview';
 import { CommunityPortals } from './components/CommunityPortals';
 
 type FormatKind = 'pdf' | 'docx';
-type BusyKind = FormatKind | 'email' | null;
-
-interface GeneratedFile {
-  kind: FormatKind;
-  url: string;
-  size: number;
-  filename: string;
-}
+type BusyKind = 'email' | null;
 
 const GITHUB_PROFILE = 'https://github.com/virahitvin8';
 
@@ -62,11 +49,6 @@ function fileStem(name: string): string {
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return cleaned || 'Student';
-}
-
-function prettySize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function handleCardPointerMove(event: PointerEvent<HTMLButtonElement>) {
@@ -84,7 +66,6 @@ function staggerStyle(index: number): CSSProperties {
 export default function App() {
   const [course, setCourse] = useState<CourseKey>('RGIS803');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [previewId, setPreviewId] = useState<string>(assignmentsFor('RGIS803')[0].id);
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
   const [format, setFormat] = useState<FormatKind>('pdf');
   const [name, setName] = useState('');
@@ -94,8 +75,8 @@ export default function App() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState<BusyKind>(null);
   const [error, setError] = useState('');
-  const [generatedList, setGeneratedList] = useState<GeneratedFile[]>([]);
   const [emailResult, setEmailResult] = useState<EmailDeliveryResult | null>(null);
+  const [scrollMotion, setScrollMotion] = useState({ p: 0, eyeX: 0, eyeY: 0, rot: 0 });
   const [motion, setMotion] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -107,19 +88,14 @@ export default function App() {
     .map((id) => ASSIGNMENTS.find((a) => a.id === id))
     .filter((a): a is AssignmentTopic => Boolean(a));
 
-  const previewAssignment: AssignmentTopic =
-    ASSIGNMENTS.find((t) => t.id === previewId) ??
-    selectedAssignments[0] ??
-    courseTopics[0];
-  const previewCourseInfo = COURSES[previewAssignment.course];
-
-  const displayDate = formatDate(date, previewAssignment.date);
+  const displayDate = formatDate(date, selectedAssignments[0]?.date ?? courseTopics[0].date);
   const trimmedName = name.trim();
   const trimmedPid = pid.trim();
   const trimmedEmail = recipientEmail.trim();
   const ready =
     trimmedName.length >= 2 &&
     trimmedPid.length >= 2 &&
+    trimmedEmail.includes('@') &&
     consent &&
     selectedAssignments.length > 0;
   const emailConfigured = isEmailDeliveryConfigured();
@@ -129,12 +105,32 @@ export default function App() {
     return acc;
   }, {});
 
-  // Revoke object URLs when they are replaced or the page unloads.
+  // Scroll-driven directional & revolving neon motion
   useEffect(() => {
-    if (generatedList.length === 0) return;
-    const urls = generatedList.map((g) => g.url);
-    return () => urls.forEach((u) => URL.revokeObjectURL(u));
-  }, [generatedList]);
+    if (!motion) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const angle = p * Math.PI * 4;
+      setScrollMotion({
+        p,
+        eyeX: Math.sin(angle) * 26,
+        eyeY: Math.cos(angle * 0.75) * 18,
+        rot: p * 360,
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [motion]);
 
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
@@ -162,34 +158,22 @@ export default function App() {
   }, [motion, course]);
 
   function clearOutputs() {
-    setGeneratedList([]);
     setEmailResult(null);
     setError('');
   }
 
   function chooseCourse(next: CourseKey) {
     setCourse(next);
-    const firstAvailable = assignmentsFor(next).find((t) => !selectedIds.includes(t.id));
-    if (firstAvailable && selectedIds.length === 0) {
-      setPreviewId(firstAvailable.id);
-    }
     clearOutputs();
   }
 
   function addAssignment(id: string) {
     setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    setPreviewId(id);
     clearOutputs();
   }
 
   function removeAssignment(id: string) {
-    setSelectedIds((prev) => {
-      const next = prev.filter((item) => item !== id);
-      if (previewId === id) {
-        setPreviewId(next[0] ?? assignmentsFor(course)[0].id);
-      }
-      return next;
-    });
+    setSelectedIds((prev) => prev.filter((item) => item !== id));
     clearOutputs();
   }
 
@@ -209,48 +193,12 @@ export default function App() {
         ? await generatePersonalizedPdf(item, details)
         : await generatePersonalizedDocx(item, details);
     const shortSlug = item.id.replace(/[^a-zA-Z0-9]+/g, '-');
-    const filename = `SHUATS-${item.course}-${shortSlug}-${fileStem(trimmedName)}.${kind}`;
+    const filename = `Assignment-${item.course}-${shortSlug}-${fileStem(trimmedName)}.${kind}`;
     return { blob, filename };
-  }
-
-  async function handleDownload(kind: FormatKind = format) {
-    if (!ready) return;
-    setBusy(kind);
-    setError('');
-    setGeneratedList([]);
-
-    try {
-      const created: GeneratedFile[] = [];
-      for (const item of selectedAssignments) {
-        const { blob, filename } = await buildAssignmentBlob(item, kind);
-        const url = URL.createObjectURL(blob);
-        created.push({ kind, url, size: blob.size, filename });
-
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      }
-      setGeneratedList(created);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not prepare the file.');
-    } finally {
-      setBusy(null);
-    }
   }
 
   async function handleSendEmail() {
     if (!ready) return;
-    if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setEmailResult({
-        ok: false,
-        configured: emailConfigured,
-        message: 'Please enter a valid email address to receive your assignments.',
-      });
-      return;
-    }
     setBusy('email');
     setError('');
     setEmailResult(null);
@@ -296,7 +244,7 @@ export default function App() {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    void handleDownload(format);
+    void handleSendEmail();
   }
 
   return (
@@ -309,7 +257,7 @@ export default function App() {
         <nav className="site-nav">
           <a className="brand" href="#top">
             <span className="brand-icon">
-              <Orbit size={22} />
+              <img src="./spectradesk-icon.svg" alt="SpectraDesk" width={26} height={26} />
             </span>
             <span>
               SpectraDesk<span className="brand-dot">.</span>
@@ -347,7 +295,7 @@ export default function App() {
             <div className="hero-copy reveal" style={staggerStyle(0)}>
               <span className="hero-badge">
                 <span className="status-dot" />
-                SHUATS · CENTRE FOR GEOSPATIAL TECHNOLOGIES
+                SPECTRADESK · ASSIGNMENT PORTAL
               </span>
               <h1>
                 Pick the paper.
@@ -355,14 +303,13 @@ export default function App() {
                 <span className="accent">Put your name on it.</span>
               </h1>
               <p className="hero-description">
-                Choose an RGIS 803 or RGIS 804 assignment, select your degree, enter
-                your name, PID and date, and download or email a ready-to-submit{' '}
-                <strong>PDF</strong> or <strong>Word (.docx)</strong> file with your
-                own front page and the original body untouched.
+                Choose an assignment, select your degree, enter your name, PID and date,
+                and receive your personalized <strong>PDF</strong> or{' '}
+                <strong>Word (.docx)</strong> file directly in your email.
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#build">
-                  Start your download <ArrowDown size={17} />
+                  Choose assignments <ArrowDown size={17} />
                 </a>
                 <a className="btn btn-ghost" href="#portals">
                   Discover portals
@@ -376,11 +323,46 @@ export default function App() {
                   <ScanLine size={16} /> M.Sc. &amp; M.Tech. supported
                 </span>
                 <span>
-                  <ShieldCheck size={16} /> Generated in your browser
+                  <ShieldCheck size={16} /> Direct email delivery
                 </span>
               </div>
             </div>
-            <ExplorerScene />
+
+            <div className="motion-eye-stage reveal" aria-hidden="true">
+              <div
+                className="neon-ring ring-outer"
+                style={{ transform: `rotate(${scrollMotion.rot}deg)` }}
+              />
+              <div
+                className="neon-ring ring-inner"
+                style={{ transform: `rotate(${-scrollMotion.rot * 1.4}deg)` }}
+              />
+              <div
+                className="neon-eye-frame"
+                style={{
+                  transform: `translate(${scrollMotion.eyeX * 0.45}px, ${scrollMotion.eyeY * 0.45}px)`,
+                }}
+              >
+                <div
+                  className="neon-eye-pupil"
+                  style={{
+                    transform: `translate(${scrollMotion.eyeX}px, ${scrollMotion.eyeY}px)`,
+                  }}
+                />
+              </div>
+              <div
+                className="neon-orbit-pill pill-left"
+                style={{ transform: `translateX(${scrollMotion.eyeX * 0.8}px)` }}
+              >
+                PDF · DOCX
+              </div>
+              <div
+                className="neon-orbit-pill pill-right"
+                style={{ transform: `translateX(${-scrollMotion.eyeX * 0.8}px)` }}
+              >
+                AUTO EMAIL
+              </div>
+            </div>
           </section>
 
           <div className="quest-strip reveal" style={staggerStyle(1)}>
@@ -498,34 +480,23 @@ export default function App() {
                     </p>
                   ) : (
                     <div className="selected-list">
-                      {selectedAssignments.map((item) => {
-                        const isPreviewing = previewAssignment.id === item.id;
-                        return (
-                          <div
-                            key={item.id}
-                            className={`selected-item ${isPreviewing ? 'previewing' : ''}`}
-                          >
-                            <button
-                              type="button"
-                              className="selected-item-btn"
-                              onClick={() => setPreviewId(item.id)}
-                              title="Click to preview front page"
-                            >
-                              <span className="selected-item-code">{COURSES[item.course].code}</span>
-                              <span className="selected-item-title">{item.shortTitle}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="remove-chip-btn"
-                              aria-label={`Remove ${item.shortTitle}`}
-                              title="Cancel and return to Choose Assignments"
-                              onClick={() => removeAssignment(item.id)}
-                            >
-                              <X size={15} />
-                            </button>
+                      {selectedAssignments.map((item) => (
+                        <div key={item.id} className="selected-item">
+                          <div className="selected-item-btn">
+                            <span className="selected-item-code">{COURSES[item.course].code}</span>
+                            <span className="selected-item-title">{item.shortTitle}</span>
                           </div>
-                        );
-                      })}
+                          <button
+                            type="button"
+                            className="remove-chip-btn"
+                            aria-label={`Remove ${item.shortTitle}`}
+                            title="Cancel and return to Choose Assignments"
+                            onClick={() => removeAssignment(item.id)}
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -602,8 +573,8 @@ export default function App() {
                   </label>
 
                   <div className="field">
-                    <span>Output format</span>
-                    <div className="segmented" role="group" aria-label="Output format">
+                    <span>Attachment format (for email)</span>
+                    <div className="segmented" role="group" aria-label="Attachment format">
                       <button
                         type="button"
                         className={`seg-btn ${format === 'pdf' ? 'active' : ''}`}
@@ -613,7 +584,7 @@ export default function App() {
                           clearOutputs();
                         }}
                       >
-                        <Download size={14} /> PDF (.pdf)
+                        <FileType2 size={14} /> PDF (.pdf)
                       </button>
                       <button
                         type="button"
@@ -628,6 +599,21 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+
+                  <label className="field">
+                    <span>Your email address</span>
+                    <input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={recipientEmail}
+                      onChange={(event) => {
+                        setRecipientEmail(event.target.value);
+                        setEmailResult(null);
+                      }}
+                    />
+                  </label>
 
                   <label className="consent">
                     <input
@@ -652,116 +638,40 @@ export default function App() {
                     className="btn btn-primary btn-block"
                     disabled={!ready || busy !== null}
                   >
-                    {busy === 'pdf' || busy === 'docx' ? (
+                    {busy === 'email' ? (
                       <>
-                        <Loader2 size={17} className="spin" /> Building your{' '}
-                        {format === 'pdf' ? 'PDF' : 'Word file'}…
-                      </>
-                    ) : format === 'pdf' ? (
-                      <>
-                        <Download size={17} /> Download PDF
+                        <Loader2 size={17} className="spin" /> Sending {format.toUpperCase()} to your email…
                       </>
                     ) : (
                       <>
-                        <FileType2 size={17} /> Download Word (.docx)
+                        <Send size={17} /> Send {format.toUpperCase()} to Email
                       </>
                     )}
                   </button>
 
-                  <div className="email-box">
-                    <div className="email-box-head">
-                      <span>
-                        <Mail size={14} /> Direct Email Delivery
-                      </span>
-                      <span className="tag tag-live">AUTO GMAIL</span>
+                  {emailResult && (
+                    <div
+                      className={`email-status fade-slide-in ${emailResult.ok ? 'ok' : 'err'}`}
+                      role="status"
+                    >
+                      {emailResult.ok ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}{' '}
+                      {emailResult.message}
                     </div>
-                    <div className="email-row">
-                      <input
-                        type="email"
-                        placeholder="Enter your email address"
-                        aria-label="Enter your email address"
-                        value={recipientEmail}
-                        onChange={(event) => {
-                          setRecipientEmail(event.target.value);
-                          setEmailResult(null);
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        disabled={!ready || busy !== null}
-                        onClick={() => void handleSendEmail()}
-                      >
-                        {busy === 'email' ? (
-                          <>
-                            <Loader2 size={15} className="spin" /> Sending…
-                          </>
-                        ) : (
-                          <>
-                            <Send size={15} /> Email {format.toUpperCase()}
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    {emailResult && (
-                      <p
-                        className={`email-status fade-slide-in ${emailResult.ok ? 'ok' : 'err'}`}
-                        role="status"
-                      >
-                        {emailResult.message}
-                      </p>
-                    )}
-                  </div>
+                  )}
 
                   {!ready && (
                     <p className="ready-hint">
-                      <ArrowUpRight size={14} /> Select at least 1 assignment, add your
-                      name, PID and tick the confirmation to unlock download and email.
+                      <ArrowUpRight size={14} /> Select at least 1 assignment, enter your
+                      name, PID, email, and tick the confirmation to send.
                     </p>
                   )}
                 </form>
 
-                {generatedList.length > 0 && (
-                  <div className="success fade-slide-in" role="status">
-                    <p>
-                      <CheckCircle2 size={17} /> {generatedList.length}{' '}
-                      {generatedList[0].kind === 'pdf' ? 'PDF' : 'Word'}{' '}
-                      {generatedList.length > 1 ? 'files are' : 'file is'} ready
-                    </p>
-                    {generatedList.map((g) => (
-                      <a
-                        key={g.filename}
-                        className="mini-link"
-                        href={g.url}
-                        download={g.filename}
-                      >
-                        Save {g.filename} · {prettySize(g.size)}
-                      </a>
-                    ))}
-                    <small>
-                      Your downloads should start automatically. Use the links above if
-                      your browser blocked multiple downloads.
-                    </small>
-                  </div>
-                )}
-
                 <p className="privacy">
-                  <ShieldCheck size={15} /> Nothing is stored. The front page is
-                  assembled inside your browser and the original assignment body is
-                  copied without changes.
-                </p>
-
-                <p className="manual-note">
-                  <ArrowRight size={14} /> Large manuals (RGIS 804) can take a few
-                  seconds to prepare because the whole file is processed locally.
+                  <ShieldCheck size={15} /> Nothing is stored. Your personalized front
+                  page is assembled in your browser and sent directly to your email.
                 </p>
               </div>
-
-              <FrontPagePreview
-                assignment={previewAssignment}
-                course={previewCourseInfo}
-                student={{ name: trimmedName, pid: trimmedPid, date: displayDate, degree }}
-              />
             </aside>
           </section>
 
@@ -772,13 +682,12 @@ export default function App() {
           <div>
             <a className="brand footer-brand" href="#top">
               <span className="brand-icon">
-                <Orbit size={18} />
+                <img src="./spectradesk-icon.svg" alt="SpectraDesk" width={20} height={20} />
               </span>
               <span>SpectraDesk.</span>
             </a>
             <p>
-              Built for the SHUATS Remote Sensing &amp; GIS batch (M.Sc. &amp; M.Tech.).
-              Keep exploring.
+              Built for M.Sc. &amp; M.Tech. students. Keep exploring.
             </p>
           </div>
           <div className="footer-links">

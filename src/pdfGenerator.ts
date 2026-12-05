@@ -47,8 +47,8 @@ export async function generatePersonalizedPdf(
 ): Promise<Blob> {
   const course = COURSES[assignment.course];
   const pdf = await PDFDocument.create();
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const regular = await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
 
   const name = student.name.trim();
   const pid = student.pid.trim();
@@ -93,14 +93,14 @@ export async function generatePersonalizedPdf(
   };
 
   // 1. University logo
-  let cursorY = H - 64;
+  let cursorY = H - 56;
   try {
     const logoBytes = await fetch(assetUrl('shuats_logo.png')).then((r) => {
       if (!r.ok) throw new Error('logo');
       return r.arrayBuffer();
     });
     const logoImg = await pdf.embedPng(logoBytes);
-    const logoW = 108;
+    const logoW = 114;
     const logoH = (logoImg.height / logoImg.width) * logoW;
     page.drawImage(logoImg, {
       x: (W - logoW) / 2,
@@ -108,39 +108,38 @@ export async function generatePersonalizedPdf(
       width: logoW,
       height: logoH,
     });
-    cursorY -= logoH + 22;
+    cursorY -= logoH + 28;
   } catch {
-    cursorY -= 20;
+    cursorY -= 24;
   }
 
   // 2. University name and address
-  cursorY = drawCentered(UNIVERSITY.name, cursorY, 12, bold, navy, innerW, 3);
-  cursorY = drawCentered(UNIVERSITY.address, cursorY, 11.5, bold, navy);
-  cursorY -= 16;
-
-  // 3. Title
-  cursorY = drawCentered(`Title: ${assignment.title}`, cursorY, 16, bold, green, innerW - 12, 7);
-  cursorY -= 8;
-
-  // 4. Study area
-  cursorY = drawCentered(`Study Area: ${assignment.studyArea}`, cursorY, 11.5, bold, navy);
-  cursorY -= 18;
-
-  // 5. Centre, degree, course code and course name
-  cursorY = drawCentered(course.centre, cursorY, 13.5, bold, crimson);
-  cursorY = drawCentered(degreeText, cursorY, 11.5, bold, crimson);
-  cursorY = drawCentered(`${course.code} - ${course.title}`, cursorY, 12, bold, navy);
-  cursorY -= 10;
-
-  // 6. Date
-  cursorY = drawCentered(student.date, cursorY, 11.5, bold, slate);
+  cursorY = drawCentered(UNIVERSITY.name, cursorY, 13, bold, navy, innerW, 5);
+  cursorY = drawCentered(UNIVERSITY.address, cursorY, 12, bold, navy, innerW, 6);
   cursorY -= 26;
 
-  // 7. Submitted by / Submitted to box
+  // 3. Title
+  cursorY = drawCentered(`Title: ${assignment.title}`, cursorY, 16.5, bold, green, innerW - 12, 8);
+  cursorY -= 20;
+
+  // 4. Study area
+  cursorY = drawCentered(`Study Area: ${assignment.studyArea}`, cursorY, 12, bold, navy, innerW, 6);
+  cursorY -= 26;
+
+  // 5. Centre, degree, course code and course name
+  cursorY = drawCentered(course.centre, cursorY, 14, bold, crimson, innerW, 6);
+  cursorY = drawCentered(degreeText, cursorY, 12, bold, crimson, innerW, 6);
+  cursorY = drawCentered(`${course.code} - ${course.title}`, cursorY, 12.5, bold, navy, innerW, 6);
+  cursorY -= 22;
+
+  // 6. Date
+  cursorY = drawCentered(student.date, cursorY, 12, bold, slate, innerW, 6);
+
+  // 7. Submitted by / Submitted to box anchored cleanly toward the bottom
   const boxX = 54;
   const boxW = W - 108;
-  const boxH = 86;
-  const boxY = Math.max(85, cursorY - boxH);
+  const boxH = 92;
+  const boxY = Math.max(82, Math.min(cursorY - boxH - 28, 136));
 
   page.drawRectangle({
     x: boxX,
