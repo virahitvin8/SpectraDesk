@@ -2200,3 +2200,121 @@ body {
 .world[data-motion='off'] .leaf-glass-card::after {
   animation: none;
 }
+
+
+/* ---------------- Universe Planets Orbiting Loader ---------------- */
+
+.universe-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(248, 250, 252, 0.72);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+.universe-card {
+  width: min(440px, 100%);
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  text-align: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.35),
+    0 0 40px rgba(16, 185, 129, 0.25);
+}
+
+.solar-system {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+}
+
+.sun {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 65%, #ea580c);
+  box-shadow: 0 0 24px #f59e0b, 0 0 48px rgba(245, 158, 11, 0.5);
+  z-index: 2;
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  animation: orbitSpin linear infinite;
+}
+
+.planet {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+}
+
+.orbit-mercury { width: 48px; height: 48px; animation-duration: 2.2s; }
+.planet-mercury { width: 5px; height: 5px; background: #cbd5e1; }
+
+.orbit-venus { width: 70px; height: 70px; animation-duration: 3.1s; }
+.planet-venus { width: 7px; height: 7px; background: #fcd34d; }
+
+.orbit-earth { width: 96px; height: 96px; animation-duration: 4.2s; }
+.planet-earth { width: 8px; height: 8px; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+
+.orbit-mars { width: 120px; height: 120px; animation-duration: 5.4s; }
+.planet-mars { width: 7px; height: 7px; background: #f87171; }
+
+.orbit-jupiter { width: 150px; height: 150px; animation-duration: 7.2s; }
+.planet-jupiter { width: 12px; height: 12px; left: -6px; background: #fbbf24; }
+
+.orbit-saturn { width: 182px; height: 182px; animation-duration: 9.2s; }
+.planet-saturn { width: 10px; height: 10px; left: -5px; background: #fde68a; }
+.saturn-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 6px;
+  border: 1.5px solid rgba(253, 230, 138, 0.8);
+  border-radius: 999px;
+  transform: translate(-50%, -50%) rotate(-20deg);
+}
+
+.orbit-uranus { width: 208px; height: 208px; animation-duration: 11.5s; }
+.planet-uranus { width: 8px; height: 8px; background: #67e8f9; }
+
+.orbit-neptune { width: 232px; height: 232px; animation-duration: 14s; }
+.planet-neptune { width: 8px; height: 8px; background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+
+.universe-copy h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.universe-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}

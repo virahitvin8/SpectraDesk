@@ -38,6 +38,7 @@ import {
   type EmailDeliveryResult,
 } from './emailClient';
 import { CommunityPortals } from './components/CommunityPortals';
+import { UniverseLoader } from './components/UniverseLoader';
 
 type FormatKind = 'pdf' | 'docx';
 type BusyKind = 'email' | null;
@@ -353,6 +354,11 @@ export default function App() {
 
   return (
     <div className="world" data-motion={motion ? 'on' : 'off'}>
+      <UniverseLoader
+        visible={busy === 'email'}
+        formatLabel={format.toUpperCase()}
+        recipientEmail={trimmedEmail}
+      />
       <div className="scroll-progress" aria-hidden="true" />
       <div className="world-glow" aria-hidden="true" />
       <div className="stars" aria-hidden="true" />
