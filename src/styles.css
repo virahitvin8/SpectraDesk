@@ -2046,7 +2046,8 @@ body {
 .leaf-hero-img {
   display: block;
   width: 100%;
-  height: 250px;
+  aspect-ratio: 16 / 9;
+  height: auto;
   object-fit: cover;
 }
 
@@ -2059,9 +2060,12 @@ body {
 }
 
 .leaf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(10px);
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   color: #065f46;
@@ -2069,6 +2073,17 @@ body {
   font-weight: 800;
   letter-spacing: 0.1em;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.leaf-audio-btn {
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.leaf-audio-btn:hover {
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
 }
 
 /* Recent Explorers Fall-Up / Pop-In Avatar Ticker */
@@ -2331,23 +2346,26 @@ body {
 
 .crew-cursor {
   position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
   display: inline-flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  opacity: 0.78;
-  transition: left 0.16s linear, top 0.16s linear;
+  opacity: 0.88;
   filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
 }
 
 .crew-tag {
-  margin-top: 14px;
+  margin-left: 14px;
+  margin-top: -2px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
 @media (max-width: 720px) {

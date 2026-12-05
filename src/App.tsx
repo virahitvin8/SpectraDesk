@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -16,6 +16,8 @@ import {
   ScanLine,
   Send,
   ShieldCheck,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import {
@@ -108,7 +110,8 @@ export default function App() {
     }
     return [];
   });
-  const [activeTickerIdx, setActiveTickerIdx] = useState(0);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const [motion, setMotion] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -158,14 +161,16 @@ export default function App() {
       });
   }, []);
 
-  // Cycle recent explorer profile bubbles one by one
+  // Sync hero video play/pause with motion toggle
   useEffect(() => {
-    if (!motion || recentExplorers.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setActiveTickerIdx((prev) => (prev + 1) % recentExplorers.length);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [motion, recentExplorers.length]);
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    if (motion) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+    }
+  }, [motion]);
 
   // Scroll-driven directional & revolving neon motion
   useEffect(() => {
@@ -335,7 +340,6 @@ export default function App() {
         }
         return next;
       });
-      setActiveTickerIdx(0);
     } catch (cause) {
       setEmailResult({
         ok: false,
@@ -355,7 +359,7 @@ export default function App() {
 
   return (
     <div className="world" data-motion={motion ? 'on' : 'off'}>
-      <CursorCrew enabled={motion} />
+      <CursorCrew enabled={motion} names={recentExplorers.map((u) => u.name)} />
       <UniverseLoader
         visible={busy === 'email'}
         formatLabel={format.toUpperCase()}
@@ -454,41 +458,37 @@ export default function App() {
                 style={{ transform: `translateY(${scrollMotion.eyeY * 0.3}px)` }}
               >
                 <video
+                  ref={heroVideoRef}
                   className="leaf-hero-img"
                   src="./hero-preview.mp4"
                   poster="./hero-poster.jpg"
                   autoPlay={motion}
                   loop
-                  muted
+                  muted={videoMuted}
                   playsInline
                   preload="metadata"
-                  aria-label="SpectraDesk portal preview"
+                  aria-label="SpectraDesk portal demo video"
                 />
                 <div className="leaf-glass-overlay">
                   <span className="leaf-chip">PDF · DOCX</span>
-                  <span className="leaf-chip">AUTO GMAIL</span>
+                  <button
+                    type="button"
+                    className="leaf-chip leaf-audio-btn"
+                    onClick={() => {
+                      const next = !videoMuted;
+                      setVideoMuted(next);
+                      if (heroVideoRef.current) {
+                        heroVideoRef.current.muted = next;
+                        heroVideoRef.current.play().catch(() => {});
+                      }
+                    }}
+                    aria-label={videoMuted ? 'Unmute demo audio' : 'Mute demo audio'}
+                  >
+                    {videoMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                    <span>{videoMuted ? 'UNMUTE' : 'AUDIO ON'}</span>
+                  </button>
                 </div>
               </div>
-
-              {recentExplorers.length > 0 && (
-                <div className="explorer-ticker" aria-live="polite">
-                  {recentExplorers.slice(0, 4).map((u, idx) => {
-                    const isActive = idx === activeTickerIdx % Math.min(4, recentExplorers.length);
-                    return (
-                      <div
-                        key={u.id}
-                        className={`explorer-bubble ${isActive ? 'active' : ''}`}
-                      >
-                        <span className="explorer-avatar">{u.initials}</span>
-                        <span className="explorer-meta">
-                          <strong>{u.name}</strong>
-                          <small>{u.course} · {u.time}</small>
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           </section>
 
