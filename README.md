@@ -62,25 +62,13 @@ flowchart LR
 
 ---
 
-## 🛠️ Tech Stack
-
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Frontend** | React 19 + TypeScript + Vite | Fast, light-themed UI with scroll-driven neon motion |
-| **PDF Engine** | `pdf-lib` | Client-side Times New Roman front page + original PDF merge |
-| **DOCX Engine** | `jszip` | Client-side Word XML cover personalization |
-| **Email Delivery** | Google Apps Script (`GmailApp`) | Free, serverless attachment delivery |
-| **Hosting** | GitHub Actions + GitHub Pages | Automated CI/CD & free static hosting |
-
----
-
 ## 🌍 Explore Related Portals
 
 <div align="center">
 
 | Portal | Description | Link |
-| :---: | :--- | :---: |
-| **Seva GIS** | Open-source GIS portal & geospatial utilities | [GitHub →](https://github.com/virahitvin8/seva-gis) |
-| **StepGuide Studio** | Cross-platform step-by-step practical guide recorder | [GitHub →](https://github.com/virahitvin8/StepGuide-Studio) |
+| :--- | :--- | :---: |
+| <img src="public/seva-gis-logo.png" width="24" align="absmiddle" alt="Seva GIS" /> **Seva GIS** | Open-source GIS portal & geospatial utilities | [GitHub →](https://github.com/virahitvin8/seva-gis) |
+| <img src="public/stepguide-studio-logo.svg" width="24" align="absmiddle" alt="StepGuide Studio" /> **StepGuide Studio** | Cross-platform step-by-step practical guide recorder | [GitHub →](https://github.com/virahitvin8/StepGuide-Studio) |
 
 </div>

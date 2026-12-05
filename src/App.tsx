@@ -41,7 +41,23 @@ import { CommunityPortals } from './components/CommunityPortals';
 type FormatKind = 'pdf' | 'docx';
 type BusyKind = 'email' | null;
 
+interface RecentExplorer {
+  id: string;
+  initials: string;
+  name: string;
+  course: string;
+  time: string;
+}
+
+const RECENT_STORAGE_KEY = 'spectradesk_recent_explorers_v1';
 const GITHUB_PROFILE = 'https://github.com/virahitvin8';
+
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'EX';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 function fileStem(name: string): string {
   const cleaned = name
@@ -77,6 +93,23 @@ export default function App() {
   const [error, setError] = useState('');
   const [emailResult, setEmailResult] = useState<EmailDeliveryResult | null>(null);
   const [scrollMotion, setScrollMotion] = useState({ p: 0, eyeX: 0, eyeY: 0, rot: 0 });
+  const [recentExplorers, setRecentExplorers] = useState<RecentExplorer[]>(() => {
+    try {
+      const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as RecentExplorer[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(0, 8);
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [
+      { id: '1', initials: 'AV', name: 'Akshit V.', course: 'RGIS: 804', time: 'Recently' },
+      { id: '2', initials: 'RS', name: 'Riya S.', course: 'RGIS: 803', time: 'Recently' },
+      { id: '3', initials: 'AK', name: 'Aman K.', course: 'RGIS: 803', time: 'Earlier' },
+    ];
+  });
+  const [activeTickerIdx, setActiveTickerIdx] = useState(0);
   const [motion, setMotion] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -104,6 +137,15 @@ export default function App() {
     (acc[item.group] ??= []).push(item);
     return acc;
   }, {});
+
+  // Cycle recent explorer profile bubbles one by one
+  useEffect(() => {
+    if (!motion || recentExplorers.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveTickerIdx((prev) => (prev + 1) % recentExplorers.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [motion, recentExplorers.length]);
 
   // Scroll-driven directional & revolving neon motion
   useEffect(() => {
@@ -230,6 +272,25 @@ export default function App() {
         configured: true,
         message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}.`,
       });
+
+      const firstName = trimmedName.split(/\s+/)[0] || trimmedName;
+      const newEntry: RecentExplorer = {
+        id: `${Date.now()}`,
+        initials: getInitials(trimmedName),
+        name: firstName,
+        course: COURSES[selectedAssignments[0].course].code,
+        time: 'Just now',
+      };
+      setRecentExplorers((prev) => {
+        const next = [newEntry, ...prev].slice(0, 8);
+        try {
+          localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      setActiveTickerIdx(0);
     } catch (cause) {
       setEmailResult({
         ok: false,
@@ -328,40 +389,49 @@ export default function App() {
               </div>
             </div>
 
-            <div className="motion-eye-stage reveal" aria-hidden="true">
+            <div className="hero-glass-stage reveal" aria-label="SpectraDesk Animated Visual">
               <div
-                className="neon-ring ring-outer"
-                style={{ transform: `rotate(${scrollMotion.rot}deg)` }}
+                className="glass-orb orb-a"
+                style={{ transform: `translate(${scrollMotion.eyeX * 0.5}px, ${scrollMotion.eyeY * 0.5}px)` }}
               />
               <div
-                className="neon-ring ring-inner"
-                style={{ transform: `rotate(${-scrollMotion.rot * 1.4}deg)` }}
+                className="glass-orb orb-b"
+                style={{ transform: `translate(${-scrollMotion.eyeX * 0.4}px, ${-scrollMotion.eyeY * 0.4}px)` }}
               />
               <div
-                className="neon-eye-frame"
-                style={{
-                  transform: `translate(${scrollMotion.eyeX * 0.45}px, ${scrollMotion.eyeY * 0.45}px)`,
-                }}
+                className="leaf-glass-card"
+                style={{ transform: `translateY(${scrollMotion.eyeY * 0.3}px)` }}
               >
-                <div
-                  className="neon-eye-pupil"
-                  style={{
-                    transform: `translate(${scrollMotion.eyeX}px, ${scrollMotion.eyeY}px)`,
-                  }}
+                <img
+                  src="./hero-leaf.jpg"
+                  alt="Sunlit spectral leaf"
+                  className="leaf-hero-img"
                 />
+                <div className="leaf-glass-overlay">
+                  <span className="leaf-chip">PDF · DOCX</span>
+                  <span className="leaf-chip">AUTO GMAIL</span>
+                </div>
               </div>
-              <div
-                className="neon-orbit-pill pill-left"
-                style={{ transform: `translateX(${scrollMotion.eyeX * 0.8}px)` }}
-              >
-                PDF · DOCX
-              </div>
-              <div
-                className="neon-orbit-pill pill-right"
-                style={{ transform: `translateX(${-scrollMotion.eyeX * 0.8}px)` }}
-              >
-                AUTO EMAIL
-              </div>
+
+              {recentExplorers.length > 0 && (
+                <div className="explorer-ticker" aria-live="polite">
+                  {recentExplorers.slice(0, 4).map((u, idx) => {
+                    const isActive = idx === activeTickerIdx % Math.min(4, recentExplorers.length);
+                    return (
+                      <div
+                        key={u.id}
+                        className={`explorer-bubble ${isActive ? 'active' : ''}`}
+                      >
+                        <span className="explorer-avatar">{u.initials}</span>
+                        <span className="explorer-meta">
+                          <strong>{u.name}</strong>
+                          <small>{u.course} · {u.time}</small>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </section>
 
