@@ -63,7 +63,7 @@ flowchart LR
 
 ### 📬 Generated Email Output
 
-<img src="public/generated-email-screenshot.jpg" alt="Generated SpectraDesk Email Screenshot" width="380" />
+<img src="public/generated-email-screenshot-v2.jpg" alt="Generated SpectraDesk Email Screenshot" width="380" />
 
 </div>
 
