@@ -152,13 +152,13 @@ function doPost(e) {
               </div>
             </div>
 
-            <!-- Rewards Banner -->
+            <!-- Delivery Banner -->
             <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
               <div style="font-size: 14px; font-weight: 800; color: #065f46; margin-bottom: 4px;">
-                &#127873; YOUR REWARDS HAVE ARRIVED!
+                &#127873; YOUR PERSONALIZED FILE IS READY!
               </div>
               <p style="margin: 0; font-size: 13.5px; color: #047857;">
-                Your personalized attachments are ready and waiting for you below. Go ahead and check them out!
+                Your personalized assignment attachment is ready and waiting for you below.
               </p>
             </div>
 

@@ -313,7 +313,7 @@ export default function App() {
         setEmailResult({
           ok: true,
           configured: true,
-          message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}.`,
+          message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}. (If not in Primary Inbox within 30s, please check Spam or Updates.)`,
         });
       }
 
