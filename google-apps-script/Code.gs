@@ -16,6 +16,7 @@ const OWNER_EMAIL = 'akshitvinay4636@gmail.com';
 const PORTAL_NAME = 'Akshit via SpectraDesk';
 const SITE_URL = 'https://virahitvin8.github.io/SpectraDesk/';
 const SEVA_GIS_URL = 'https://github.com/virahitvin8/seva-gis';
+const SPECTRADESK_LOGO_URL = 'https://virahitvin8.github.io/SpectraDesk/spectradesk-icon.png';
 
 const RECENT_USERS_PROP = 'SPECTRADESK_RECENT_USERS';
 
@@ -85,12 +86,20 @@ function doPost(e) {
 
     const subject = `${assignment} (${attachmentType}) - SpectraDesk`;
 
+    const jokes = [
+      'Scientifically proven: opening this attachment burns 0.02 calories and saves 2 hours of cover-page formatting.',
+      'Warning: May cause sudden relief, spontaneous smiling, and finishing your submission before midnight.',
+      'Achievement Unlocked: Zero Margin Tears. Your Times New Roman cover page is already aligned!',
+    ];
+    const funLine = jokes[Math.floor(Math.random() * jokes.length)];
+
     const plainBody = [
       `Hi ${studentName},`,
       '',
-      'Thank you for visiting SpectraDesk. Your personalized assignment file is attached to this email.',
+      'Take a deep breath — your assignment cover page stress just officially ended!',
+      `Mini-Game Result: YOU WIN! (${funLine})`,
       '',
-      'Details:',
+      'Your personalized assignment is attached below:',
       `- Name: ${studentName}`,
       `- PID No.: ${pid}`,
       `- Programme: ${degree}`,
@@ -98,37 +107,55 @@ function doPost(e) {
       `- Assignment: ${assignment}`,
       `- Format: ${attachmentType} (${fileName})`,
       '',
-      `Portal: ${SITE_URL}`,
-      `Also check out Seva GIS: ${SEVA_GIS_URL}`,
+      `Visit SpectraDesk: ${SITE_URL}`,
+      `Explore Seva GIS: ${SEVA_GIS_URL}`,
       '',
       'Best regards,',
-      'Akshit',
-      'SpectraDesk',
+      'Akshit · SpectraDesk',
     ].join('\n');
 
     const htmlBody = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; max-width: 600px; line-height: 1.6; padding: 12px;">
-        <p style="font-size: 15px; margin-top: 0;">Hi <strong>${escapeHtml(studentName)}</strong>,</p>
-        <p style="font-size: 14.5px;">
-          Thank you for visiting <a href="${SITE_URL}" style="color: #059669; font-weight: 600; text-decoration: none;">SpectraDesk</a>. Your personalized assignment is attached below.
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; max-width: 600px; line-height: 1.6; padding: 14px; background: #f8fafc; border-radius: 14px; border: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px;">
+          <img src="${SPECTRADESK_LOGO_URL}" alt="SpectraDesk" width="38" height="38" style="border-radius: 8px; display: block;" />
+          <div>
+            <div style="font-size: 16px; font-weight: 800; color: #0f172a;">SpectraDesk.</div>
+            <div style="font-size: 12px; color: #64748b;">Stress-Free Assignment Delivery</div>
+          </div>
+        </div>
+
+        <p style="font-size: 15px; margin: 0 0 10px;">Hi <strong>${escapeHtml(studentName)}</strong>,</p>
+        <p style="font-size: 14px; margin: 0 0 14px; color: #334155;">
+          Good news: you just skipped 45 minutes of fighting Word margins!
         </p>
 
-        <table style="border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; border: 1px solid #e2e8f0;">
+        <!-- Stress-Free Mini-Game Box -->
+        <div style="background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;">
+          <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; color: #047857; margin-bottom: 6px;">
+            [MINI-GAME: BEAT THE DEADLINE MONSTER]
+          </div>
+          <div style="font-size: 13.5px; color: #065f46; margin-bottom: 8px;">
+            <strong>Your Move:</strong> Opened SpectraDesk &rarr; <strong>CRITICAL HIT! (9999 DMG)</strong><br>
+            <strong>Result:</strong> You win! Your attachment is unlocked below.
+          </div>
+          <div style="font-size: 12.5px; color: #047857; background: #ffffff; border-radius: 8px; padding: 8px 10px; border: 1px dashed #a7f3d0;">
+            ${escapeHtml(funLine)}
+          </div>
+        </div>
+
+        <table style="border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;">
           <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; width: 34%;">Student Name</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(studentName)}</td></tr>
           <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">PID No.</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(pid)}</td></tr>
           <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Programme</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(degree)}</td></tr>
           <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Course</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(course)}</td></tr>
           <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Assignment</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(assignment)}</td></tr>
-          <tr><td style="padding: 8px 12px; background: #f8fafc; font-weight: 600;">Attachment</td><td style="padding: 8px 12px;">${escapeHtml(attachmentType)} &middot; ${escapeHtml(fileName)}</td></tr>
+          <tr><td style="padding: 8px 12px; background: #f8fafc; font-weight: 600;">Attachment</td><td style="padding: 8px 12px;"><strong>${escapeHtml(attachmentType)}</strong> &middot; ${escapeHtml(fileName)}</td></tr>
         </table>
 
-        <p style="font-size: 13.5px; color: #475569;">
-          You can also explore <a href="${SEVA_GIS_URL}" style="color: #0284c7; font-weight: 600; text-decoration: none;">Seva GIS</a> (open-source GIS utilities).
-        </p>
-
-        <p style="font-size: 13.5px; color: #475569; margin-bottom: 0;">
-          Best regards,<br>
-          <strong>Akshit</strong> &middot; SpectraDesk
+        <p style="font-size: 13px; color: #475569; margin: 12px 0 0;">
+          <a href="${SITE_URL}" style="color: #059669; font-weight: 700; text-decoration: none;">Open SpectraDesk</a>
+          &nbsp;&middot;&nbsp;
+          <a href="${SEVA_GIS_URL}" style="color: #0284c7; font-weight: 700; text-decoration: none;">Visit Seva GIS</a>
         </p>
       </div>
     `;

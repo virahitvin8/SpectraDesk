@@ -17,6 +17,18 @@
 
 ---
 
+## 🎬 Motion-Graphics Walkthrough
+
+<div align="center">
+
+![SpectraDesk Demo](public/spectradesk-demo.gif)
+
+[Watch MP4 Version →](public/spectradesk-demo.mp4)
+
+</div>
+
+---
+
 ## ✨ Introduction
 
 **SpectraDesk** is a lightweight, **100% free** assignment personalization and email delivery portal built for **M.Sc.** and **M.Tech.** students.  
