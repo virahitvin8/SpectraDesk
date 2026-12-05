@@ -94,7 +94,32 @@ The app uses a relative `base`, so it works from any repository name or sub-path
 ### Option C — Vercel
 
 Import the repository, keep the defaults (Vite), and deploy. No environment variables
-are needed.
+are needed unless you enable optional Gmail delivery (`VITE_EMAIL_WEBHOOK_URL`).
+
+---
+
+## Free Gmail Delivery (3-Step Apps Script + GitHub Pages Setup)
+
+SpectraDesk includes an optional, 100% free Gmail delivery integration powered by
+Google Apps Script (`google-apps-script/Code.gs`) and `src/emailClient.ts` — no paid
+email API or backend server required.
+
+1. **Deploy the Google Apps Script Web App:**
+   Open <https://script.google.com>, create a new project, and paste the contents of
+   `google-apps-script/Code.gs`. Click **Deploy → New deployment → Web app**, set
+   **Execute as** to **Me (`akshitvinay4636@gmail.com`)** and **Who has access** to
+   **Anyone**, authorize Gmail access, and copy the resulting Web App URL.
+2. **Add the Webhook URL to GitHub Pages (or `.env.local`):**
+   - For **GitHub Pages**: in your repository go to **Settings → Secrets and variables → Actions → Variables**, create a new repository variable named `VITE_EMAIL_WEBHOOK_URL`, and paste your Web App URL.
+   - For **local development**: create `.env.local` in `SpectraDesk-GitHub/` with:
+     ```bash
+     VITE_EMAIL_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+     ```
+3. **Build & Push to GitHub Pages:**
+   Push to `main` (or re-run the **Deploy SpectraDesk to GitHub Pages** workflow in
+   GitHub Actions). The build workflow automatically injects `VITE_EMAIL_WEBHOOK_URL`,
+   enabling one-click Gmail delivery of personalized PDF/DOCX attachments (up to Gmail's
+   25 MB encoded limit).
 
 ---
 
@@ -146,11 +171,10 @@ owner's identity; remove that dialog if you replace those files yourself.
 
 ## Limitations
 
-- **Automatic Gmail delivery is not included.** A static site cannot send email by
-  itself. For 10–15 users the practical flow is: download the PDF, then attach it in
-  Gmail. Adding automatic email requires a small serverless function plus a transactional
-  email account (and storing its API key as a server-side secret), because free client-side
-  email services cap attachments far below these PDF sizes.
+- **Gmail attachment size cap (25 MB encoded):** When optional Gmail delivery is enabled
+  via `VITE_EMAIL_WEBHOOK_URL`, attachments larger than ~18 MB raw (~25 MB base64-encoded,
+  such as the 25–34 MB RGIS 804 manuals) exceed Gmail's attachment limit and must be
+  downloaded directly.
 - PDF covers use the standard Helvetica font, so **names must use Latin characters**.
   The Word download accepts any script, including Devanagari and Telugu.
 - The RGIS 804 manuals are 13–34 MB. Preparing them happens locally and can take a few
@@ -164,6 +188,8 @@ owner's identity; remove that dialog if you replace those files yourself.
 
 ```
 SpectraDesk-GitHub/
+├── google-apps-script/
+│   └── Code.gs             free GmailApp.sendEmail Web App webhook
 ├── public/
 │   ├── assignments/        original PDFs (page 1 is skipped)
 │   ├── docs/               tokenized Word masters
@@ -172,6 +198,7 @@ SpectraDesk-GitHub/
 ├── src/
 │   ├── App.tsx             selection flow, form and download logic
 │   ├── catalog.ts          courses, assignments and helpers
+│   ├── emailClient.ts      posts generated PDF/DOCX + metadata to VITE_EMAIL_WEBHOOK_URL
 │   ├── pdfGenerator.ts     personalized PDF cover + original body
 │   ├── docxGenerator.ts    personalized Word file
 │   ├── components/         explorer artwork, live cover preview, portals

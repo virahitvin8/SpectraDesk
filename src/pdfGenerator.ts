@@ -52,8 +52,10 @@ export async function generatePersonalizedPdf(
 
   const name = student.name.trim();
   const pid = student.pid.trim();
+  const degreeText = student.degree?.trim() || course.degree;
   assertEncodable(regular, name);
   assertEncodable(regular, pid);
+  assertEncodable(regular, degreeText);
 
   // Load the assignment first so the new cover matches the body page size
   // (SHUATS RGIS 803 files are A4, while RGIS 804 files are US Letter).
@@ -126,7 +128,7 @@ export async function generatePersonalizedPdf(
 
   // 5. Centre, degree, course code and course name
   cursorY = drawCentered(course.centre, cursorY, 13.5, bold, crimson);
-  cursorY = drawCentered(course.degree, cursorY, 11.5, bold, crimson);
+  cursorY = drawCentered(degreeText, cursorY, 11.5, bold, crimson);
   cursorY = drawCentered(`${course.code} - ${course.title}`, cursorY, 12, bold, navy);
   cursorY -= 10;
 

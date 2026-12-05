@@ -1,15 +1,23 @@
 import JSZip from 'jszip';
-import { AssignmentTopic, assetUrl } from './catalog';
+import { AssignmentTopic, DEFAULT_DEGREE, assetUrl } from './catalog';
 
 export interface StudentDetails {
   name: string;
   pid: string;
   date: string;
+  degree?: string;
 }
+
+const DEFAULT_TEMPLATE_NAME = 'N. Akshit Vinay';
+const DEFAULT_TEMPLATE_PID = '25MSRSGIS001';
+const DEFAULT_TEMPLATE_DATE = 'December 2026';
+const DEFAULT_TEMPLATE_DEGREE =
+  'M.Sc. Remote Sensing and GIS (Second Year, Third Semester)';
 
 const NAME_TOKEN = '{{STUDENT_NAME}}';
 const PID_TOKEN = '{{PID_NUMBER}}';
 const DATE_TOKEN = '{{ASSIGNMENT_DATE}}';
+const DEGREE_TOKEN = '{{DEGREE}}';
 
 const DOCX_MIME =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -23,9 +31,14 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function replaceAll(xml: string, search: string, replacement: string): string {
+  if (!search || search === replacement) return xml;
+  return xml.split(search).join(replacement);
+}
+
 /**
- * Fill the front-page tokens of a prepared Word master without touching the
- * assignment body, headers or footers.
+ * Personalize Student Name, PID No, Date, and Degree inside word/document.xml
+ * of a standardized Word master without altering the body content or layout.
  */
 export async function generatePersonalizedDocx(
   assignment: AssignmentTopic,
@@ -42,14 +55,23 @@ export async function generatePersonalizedDocx(
     throw new Error('This Word file has an unexpected structure.');
   }
 
+  const safeName = escapeXml(student.name.trim());
+  const safePid = escapeXml(student.pid.trim());
+  const safeDate = escapeXml((student.date || assignment.date).trim());
+  const safeDegree = escapeXml((student.degree || DEFAULT_DEGREE).trim());
+
   let xml = await documentEntry.async('string');
-  xml = xml
-    .split(NAME_TOKEN)
-    .join(escapeXml(student.name.trim()))
-    .split(PID_TOKEN)
-    .join(escapeXml(student.pid.trim()))
-    .split(DATE_TOKEN)
-    .join(escapeXml(student.date.trim()));
+  xml = replaceAll(xml, NAME_TOKEN, safeName);
+  xml = replaceAll(xml, PID_TOKEN, safePid);
+  xml = replaceAll(xml, DEGREE_TOKEN, safeDegree);
+
+  xml = replaceAll(xml, DEFAULT_TEMPLATE_NAME, safeName);
+  xml = replaceAll(xml, DEFAULT_TEMPLATE_PID, safePid);
+  const dateTargets = new Set([DATE_TOKEN, assignment.date, DEFAULT_TEMPLATE_DATE]);
+  for (const target of dateTargets) {
+    xml = replaceAll(xml, target, safeDate);
+  }
+  xml = replaceAll(xml, DEFAULT_TEMPLATE_DEGREE, safeDegree);
 
   zip.file('word/document.xml', xml);
 
@@ -62,7 +84,7 @@ export async function generatePersonalizedDocx(
     );
     core = core.replace(
       /<dc:creator>[^<]*<\/dc:creator>/,
-      `<dc:creator>${escapeXml(student.name.trim())}</dc:creator>`,
+      `<dc:creator>${safeName}</dc:creator>`,
     );
     zip.file('docProps/core.xml', core);
   }

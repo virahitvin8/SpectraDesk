@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -13,16 +13,20 @@ import {
   GraduationCap,
   Layers3,
   Loader2,
+  Mail,
   Orbit,
   Pause,
   Play,
   Radio,
   ScanLine,
+  Send,
   ShieldCheck,
 } from 'lucide-react';
 import {
   COURSE_ORDER,
   COURSES,
+  DEFAULT_DEGREE,
+  DEGREE_OPTIONS,
   assignmentsFor,
   formatDate,
   type AssignmentTopic,
@@ -30,15 +34,20 @@ import {
 } from './catalog';
 import { generatePersonalizedPdf } from './pdfGenerator';
 import { generatePersonalizedDocx } from './docxGenerator';
+import {
+  isEmailDeliveryConfigured,
+  sendAssignmentEmail,
+  type EmailDeliveryResult,
+} from './emailClient';
 import { ExplorerScene } from './components/ExplorerScene';
 import { FrontPagePreview } from './components/FrontPagePreview';
 import { CommunityPortals } from './components/CommunityPortals';
 
-type BusyKind = 'pdf' | 'docx' | null;
-type DoneKind = 'pdf' | 'docx';
+type FormatKind = 'pdf' | 'docx';
+type BusyKind = FormatKind | 'email' | null;
 
 interface GeneratedFile {
-  kind: DoneKind;
+  kind: FormatKind;
   url: string;
   size: number;
   filename: string;
@@ -59,16 +68,32 @@ function prettySize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function handleCardPointerMove(event: PointerEvent<HTMLButtonElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = ((event.clientX - rect.left) / rect.width) * 100;
+  const y = ((event.clientY - rect.top) / rect.height) * 100;
+  event.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+  event.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+}
+
+function staggerStyle(index: number): CSSProperties {
+  return { '--stagger': index } as CSSProperties;
+}
+
 export default function App() {
   const [course, setCourse] = useState<CourseKey>('RGIS803');
   const [topicId, setTopicId] = useState<string>(assignmentsFor('RGIS803')[0].id);
+  const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
+  const [format, setFormat] = useState<FormatKind>('pdf');
   const [name, setName] = useState('');
   const [pid, setPid] = useState('');
   const [date, setDate] = useState('');
+  const [recipientEmail, setRecipientEmail] = useState('');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState<BusyKind>(null);
   const [error, setError] = useState('');
   const [generated, setGenerated] = useState<GeneratedFile | null>(null);
+  const [emailResult, setEmailResult] = useState<EmailDeliveryResult | null>(null);
   const [motion, setMotion] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -82,6 +107,7 @@ export default function App() {
   const trimmedName = name.trim();
   const trimmedPid = pid.trim();
   const ready = trimmedName.length >= 2 && trimmedPid.length >= 2 && consent;
+  const emailConfigured = isEmailDeliveryConfigured();
 
   const groups = courseTopics.reduce<Record<string, AssignmentTopic[]>>((acc, item) => {
     (acc[item.group] ??= []).push(item);
@@ -96,12 +122,8 @@ export default function App() {
   }, [generated]);
 
   useEffect(() => {
-    if (!motion) {
-      document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => el.classList.add('revealed'));
-      return;
-    }
     const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
-    if (!('IntersectionObserver' in window)) {
+    if (!motion || !('IntersectionObserver' in window)) {
       elements.forEach((el) => el.classList.add('revealed'));
       return;
     }
@@ -114,39 +136,56 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.08 },
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
     );
-    elements.forEach((el) => observer.observe(el));
+    elements.forEach((el) => {
+      if (!el.classList.contains('revealed')) {
+        observer.observe(el);
+      }
+    });
     return () => observer.disconnect();
-  }, [motion]);
+  }, [motion, course]);
+
+  function clearOutputs() {
+    setGenerated(null);
+    setEmailResult(null);
+    setError('');
+  }
 
   function chooseCourse(next: CourseKey) {
     setCourse(next);
     setTopicId(assignmentsFor(next)[0].id);
-    setGenerated(null);
-    setError('');
+    clearOutputs();
   }
 
   function chooseTopic(id: string) {
     setTopicId(id);
-    setGenerated(null);
-    setError('');
+    clearOutputs();
   }
 
-  async function handleDownload(kind: DoneKind) {
+  async function buildSelectedBlob(kind: FormatKind): Promise<{ blob: Blob; filename: string }> {
+    const details = {
+      name: trimmedName,
+      pid: trimmedPid,
+      date: displayDate,
+      degree,
+    };
+    const blob =
+      kind === 'pdf'
+        ? await generatePersonalizedPdf(selected, details)
+        : await generatePersonalizedDocx(selected, details);
+    const filename = `SHUATS-${selected.course}-${fileStem(trimmedName)}.${kind}`;
+    return { blob, filename };
+  }
+
+  async function handleDownload(kind: FormatKind = format) {
     if (!selected || !ready) return;
     setBusy(kind);
     setError('');
     setGenerated(null);
 
     try {
-      const details = { name: trimmedName, pid: trimmedPid, date: displayDate };
-      const blob =
-        kind === 'pdf'
-          ? await generatePersonalizedPdf(selected, details)
-          : await generatePersonalizedDocx(selected, details);
-
-      const filename = `SHUATS-${selected.course}-${fileStem(trimmedName)}.${kind}`;
+      const { blob, filename } = await buildSelectedBlob(kind);
       const url = URL.createObjectURL(blob);
       setGenerated({ kind, url, size: blob.size, filename });
 
@@ -163,14 +202,46 @@ export default function App() {
     }
   }
 
+  async function handleSendEmail() {
+    if (!selected || !ready) return;
+    setBusy('email');
+    setError('');
+    setEmailResult(null);
+
+    try {
+      const { blob, filename } = await buildSelectedBlob(format);
+      const result = await sendAssignmentEmail({
+        studentName: trimmedName,
+        pid: trimmedPid,
+        degree,
+        course: courseInfo.fullLabel,
+        assignment: selected.title,
+        attachmentType: format === 'pdf' ? 'PDF' : 'DOCX',
+        fileName: filename,
+        blob,
+        recipientEmail: recipientEmail.trim() || undefined,
+      });
+      setEmailResult(result);
+    } catch (cause) {
+      setEmailResult({
+        ok: false,
+        configured: emailConfigured,
+        message: cause instanceof Error ? cause.message : 'Could not send email.',
+      });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    void handleDownload('pdf');
+    void handleDownload(format);
   }
 
   return (
     <div className="world" data-motion={motion ? 'on' : 'off'}>
+      <div className="scroll-progress" aria-hidden="true" />
       <div className="world-glow" aria-hidden="true" />
       <div className="stars" aria-hidden="true" />
 
@@ -191,7 +262,12 @@ export default function App() {
             <a className="nav-link" href="#portals">
               Portals
             </a>
-            <a className="nav-link nav-github" href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">
+            <a
+              className="nav-link nav-github"
+              href={GITHUB_PROFILE}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Github size={15} /> GitHub
             </a>
             <button
@@ -208,7 +284,7 @@ export default function App() {
 
         <main>
           <section className="hero" id="top">
-            <div className="hero-copy reveal">
+            <div className="hero-copy reveal" style={staggerStyle(0)}>
               <span className="hero-badge">
                 <span className="status-dot" />
                 SHUATS · CENTRE FOR GEOSPATIAL TECHNOLOGIES
@@ -219,10 +295,10 @@ export default function App() {
                 <span className="accent">Put your name on it.</span>
               </h1>
               <p className="hero-description">
-                Choose an RGIS 803 or RGIS 804 assignment, type your name, PID and
-                date, and download a ready-to-submit <strong>PDF</strong> or{' '}
-                <strong>Word</strong> file with your own front page and the original
-                body untouched.
+                Choose an RGIS 803 or RGIS 804 assignment, select your degree, enter
+                your name, PID and date, and download or email a ready-to-submit{' '}
+                <strong>PDF</strong> or <strong>Word (.docx)</strong> file with your
+                own front page and the original body untouched.
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#build">
@@ -237,7 +313,7 @@ export default function App() {
                   <GraduationCap size={16} /> 10 assignments ready
                 </span>
                 <span>
-                  <ScanLine size={16} /> Course title auto-fills
+                  <ScanLine size={16} /> M.Sc. &amp; M.Tech. supported
                 </span>
                 <span>
                   <ShieldCheck size={16} /> Generated in your browser
@@ -247,7 +323,7 @@ export default function App() {
             <ExplorerScene />
           </section>
 
-          <div className="quest-strip reveal">
+          <div className="quest-strip reveal" style={staggerStyle(1)}>
             <div>
               <span className="quest-number">01</span>
               <span>PICK YOUR COURSE</span>
@@ -260,25 +336,27 @@ export default function App() {
             <span className="quest-line" />
             <div>
               <span className="quest-number">03</span>
-              <span>DOWNLOAD YOUR COPY</span>
+              <span>DOWNLOAD OR EMAIL</span>
             </div>
           </div>
 
           <section className="workspace" id="build">
-            <div className="picker reveal">
+            <div className="picker reveal" style={staggerStyle(0)}>
               <div className="section-kicker">01 / CHOOSE THE COURSE</div>
               <h2 className="section-title">Two worlds. Ten missions.</h2>
 
               <div className="course-grid">
-                {COURSE_ORDER.map((key) => {
+                {COURSE_ORDER.map((key, idx) => {
                   const info = COURSES[key];
                   const active = course === key;
                   return (
                     <button
                       type="button"
                       key={key}
-                      className={`course-card ${active ? 'selected' : ''}`}
+                      className={`course-card reveal ${active ? 'selected' : ''}`}
+                      style={staggerStyle(idx)}
                       onClick={() => chooseCourse(key)}
+                      onPointerMove={handleCardPointerMove}
                       aria-pressed={active}
                     >
                       <div className="course-card-top">
@@ -313,7 +391,8 @@ export default function App() {
                         <button
                           type="button"
                           key={item.id}
-                          className={`topic-card ${active ? 'selected' : ''}`}
+                          className={`topic-card reveal ${active ? 'selected' : ''}`}
+                          style={staggerStyle(index)}
                           onClick={() => chooseTopic(item.id)}
                           aria-pressed={active}
                         >
@@ -332,7 +411,7 @@ export default function App() {
             </div>
 
             <aside className="personalize">
-              <div className="panel form-card reveal">
+              <div className="panel form-card reveal" style={staggerStyle(1)}>
                 <div className="section-kicker">03 / YOUR DETAILS</div>
                 <h2 className="section-title">Make it yours.</h2>
 
@@ -351,6 +430,30 @@ export default function App() {
                 </div>
 
                 <form onSubmit={onSubmit} className="form-fields">
+                  <div className="field">
+                    <span>Degree programme</span>
+                    <div className="segmented" role="group" aria-label="Degree programme">
+                      {DEGREE_OPTIONS.map((opt) => {
+                        const active = degree === opt.fullLabel;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            className={`seg-btn ${active ? 'active' : ''}`}
+                            aria-pressed={active}
+                            onClick={() => {
+                              setDegree(opt.fullLabel);
+                              clearOutputs();
+                            }}
+                          >
+                            <GraduationCap size={14} /> {opt.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <small className="field-note">{degree}</small>
+                  </div>
+
                   <label className="field">
                     <span>Full name</span>
                     <input
@@ -362,8 +465,7 @@ export default function App() {
                       value={name}
                       onChange={(event) => {
                         setName(event.target.value);
-                        setGenerated(null);
-                        setError('');
+                        clearOutputs();
                       }}
                     />
                   </label>
@@ -378,8 +480,7 @@ export default function App() {
                       value={pid}
                       onChange={(event) => {
                         setPid(event.target.value);
-                        setGenerated(null);
-                        setError('');
+                        clearOutputs();
                       }}
                     />
                   </label>
@@ -393,14 +494,39 @@ export default function App() {
                       value={date}
                       onChange={(event) => {
                         setDate(event.target.value);
-                        setGenerated(null);
-                        setError('');
+                        clearOutputs();
                       }}
                     />
-                    <small className="field-note">
-                      Printed as: {displayDate}
-                    </small>
+                    <small className="field-note">Printed as: {displayDate}</small>
                   </label>
+
+                  <div className="field">
+                    <span>Output format</span>
+                    <div className="segmented" role="group" aria-label="Output format">
+                      <button
+                        type="button"
+                        className={`seg-btn ${format === 'pdf' ? 'active' : ''}`}
+                        aria-pressed={format === 'pdf'}
+                        onClick={() => {
+                          setFormat('pdf');
+                          clearOutputs();
+                        }}
+                      >
+                        <Download size={14} /> PDF (.pdf)
+                      </button>
+                      <button
+                        type="button"
+                        className={`seg-btn ${format === 'docx' ? 'active' : ''}`}
+                        aria-pressed={format === 'docx'}
+                        onClick={() => {
+                          setFormat('docx');
+                          clearOutputs();
+                        }}
+                      >
+                        <FileType2 size={14} /> Word (.docx)
+                      </button>
+                    </div>
+                  </div>
 
                   <label className="consent">
                     <input
@@ -415,7 +541,7 @@ export default function App() {
                   </label>
 
                   {error && (
-                    <div className="alert" role="alert">
+                    <div className="alert fade-slide-in" role="alert">
                       <AlertTriangle size={16} /> {error}
                     </div>
                   )}
@@ -425,26 +551,14 @@ export default function App() {
                     className="btn btn-primary btn-block"
                     disabled={!ready || busy !== null}
                   >
-                    {busy === 'pdf' ? (
+                    {busy === 'pdf' || busy === 'docx' ? (
                       <>
-                        <Loader2 size={17} className="spin" /> Building your PDF…
+                        <Loader2 size={17} className="spin" /> Building your{' '}
+                        {format === 'pdf' ? 'PDF' : 'Word file'}…
                       </>
-                    ) : (
+                    ) : format === 'pdf' ? (
                       <>
                         <Download size={17} /> Download PDF
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-block"
-                    disabled={!ready || busy !== null}
-                    onClick={() => handleDownload('docx')}
-                  >
-                    {busy === 'docx' ? (
-                      <>
-                        <Loader2 size={17} className="spin" /> Building your Word file…
                       </>
                     ) : (
                       <>
@@ -453,19 +567,72 @@ export default function App() {
                     )}
                   </button>
 
+                  <div className="email-box">
+                    <div className="email-box-head">
+                      <span>
+                        <Mail size={14} /> Email delivery
+                      </span>
+                      <span className={`tag ${emailConfigured ? 'tag-live' : ''}`}>
+                        {emailConfigured ? 'GMAIL READY' : 'SETUP NEEDED'}
+                      </span>
+                    </div>
+                    <div className="email-row">
+                      <input
+                        type="email"
+                        placeholder="Recipient email (optional)"
+                        aria-label="Recipient email (optional)"
+                        value={recipientEmail}
+                        onChange={(event) => {
+                          setRecipientEmail(event.target.value);
+                          setEmailResult(null);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={!ready || busy !== null}
+                        onClick={() => void handleSendEmail()}
+                      >
+                        {busy === 'email' ? (
+                          <>
+                            <Loader2 size={15} className="spin" /> Sending…
+                          </>
+                        ) : (
+                          <>
+                            <Send size={15} /> Send {format.toUpperCase()}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    {emailResult && (
+                      <p
+                        className={`email-status fade-slide-in ${emailResult.ok ? 'ok' : 'err'}`}
+                        role="status"
+                      >
+                        {emailResult.message}
+                        {emailResult.setupInstructions ? (
+                          <>
+                            <br />
+                            <small>{emailResult.setupInstructions}</small>
+                          </>
+                        ) : null}
+                      </p>
+                    )}
+                  </div>
+
                   {!ready && (
                     <p className="ready-hint">
                       <ArrowUpRight size={14} /> Add your name, PID and tick the
-                      confirmation to unlock both downloads.
+                      confirmation to unlock download and email.
                     </p>
                   )}
                 </form>
 
                 {generated && (
-                  <div className="success" role="status">
+                  <div className="success fade-slide-in" role="status">
                     <p>
-                      <CheckCircle2 size={17} /> Your {generated.kind === 'pdf' ? 'PDF' : 'Word file'} is
-                      ready
+                      <CheckCircle2 size={17} /> Your{' '}
+                      {generated.kind === 'pdf' ? 'PDF' : 'Word file'} is ready
                     </p>
                     <a className="mini-link" href={generated.url} download={generated.filename}>
                       Save {generated.filename} · {prettySize(generated.size)}
@@ -478,7 +645,7 @@ export default function App() {
                 )}
 
                 <p className="privacy">
-                  <ShieldCheck size={15} /> Nothing is uploaded. The front page is
+                  <ShieldCheck size={15} /> Nothing is stored. The front page is
                   assembled inside your browser and the original assignment body is
                   copied without changes.
                 </p>
@@ -492,7 +659,7 @@ export default function App() {
               <FrontPagePreview
                 assignment={selected}
                 course={courseInfo}
-                student={{ name: trimmedName, pid: trimmedPid, date: displayDate }}
+                student={{ name: trimmedName, pid: trimmedPid, date: displayDate, degree }}
               />
             </aside>
           </section>
@@ -508,7 +675,10 @@ export default function App() {
               </span>
               <span>SpectraDesk.</span>
             </a>
-            <p>Built for the SHUATS M.Sc. Remote Sensing &amp; GIS batch. Keep exploring.</p>
+            <p>
+              Built for the SHUATS Remote Sensing &amp; GIS batch (M.Sc. &amp; M.Tech.).
+              Keep exploring.
+            </p>
           </div>
           <div className="footer-links">
             <a href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">

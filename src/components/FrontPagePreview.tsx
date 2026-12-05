@@ -3,7 +3,7 @@ import { AssignmentTopic, CourseInfo, UNIVERSITY, assetUrl } from '../catalog';
 interface Props {
   assignment: AssignmentTopic;
   course: CourseInfo;
-  student: { name: string; pid: string; date: string };
+  student: { name: string; pid: string; date: string; degree?: string };
 }
 
 export function FrontPagePreview({ assignment, course, student }: Props) {
@@ -28,7 +28,7 @@ export function FrontPagePreview({ assignment, course, student }: Props) {
         <p className="paper-study">Study Area: {assignment.studyArea}</p>
 
         <p className="paper-centre">{course.centre}</p>
-        <p className="paper-degree">{course.degree}</p>
+        <p className="paper-degree">{student.degree?.trim() || course.degree}</p>
         <p className="paper-course">
           {course.code} — {course.title}
         </p>

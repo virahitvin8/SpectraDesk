@@ -1,4 +1,26 @@
 export type CourseKey = 'RGIS803' | 'RGIS804';
+export type DegreeKey = 'M.Sc.' | 'M.Tech.';
+
+export interface DegreeOption {
+  key: DegreeKey;
+  shortLabel: string;
+  fullLabel: string;
+}
+
+export const DEGREE_OPTIONS: DegreeOption[] = [
+  {
+    key: 'M.Sc.',
+    shortLabel: 'M.Sc.',
+    fullLabel: 'M.Sc. Remote Sensing and GIS (Second Year, Third Semester)',
+  },
+  {
+    key: 'M.Tech.',
+    shortLabel: 'M.Tech.',
+    fullLabel: 'M.Tech. Remote Sensing and GIS (Second Year, Third Semester)',
+  },
+];
+
+export const DEFAULT_DEGREE = DEGREE_OPTIONS[0].fullLabel;
 
 export interface CourseInfo {
   key: CourseKey;
@@ -64,7 +86,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Gonda District, Uttar Pradesh, India (2026)',
     date: 'December 2026',
     pdfFile: 'assignments/FINAL_SAR_LULC_Gonda_Manual.pdf',
-    docxFile: 'docs/rgis804-lulc.docx',
+    docxFile: 'assignments-docx/FINAL_SAR_LULC_Gonda_Manual.docx',
   },
   {
     id: 'rgis804-flood',
@@ -75,7 +97,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Gonda–Manorama–Block Monsoon 2026',
     date: 'December 2026',
     pdfFile: 'assignments/FINAL_Sentinel1_Flood_Mapping_Gonda_Report.pdf',
-    docxFile: 'docs/rgis804-flood.docx',
+    docxFile: 'assignments-docx/FINAL_Sentinel1_Flood_Mapping_Gonda_Report.docx',
   },
   // RGIS 803 — Hyperspectral Remote Sensing (1A2)
   {
@@ -87,7 +109,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Multi-Site Benchmark Review (Spectral Physics 0.4–2.5 µm)',
     date: 'December 2026',
     pdfFile: 'assignments/01_Mineral_Mapping_Review.pdf',
-    docxFile: 'docs/rgis803-1a2-mineral.docx',
+    docxFile: 'assignments-docx/01_Mineral_Mapping_Review.docx',
   },
   {
     id: 'rgis803-1a2-crop',
@@ -98,7 +120,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Multi-Site Benchmark Review (PRISMA, EnMAP, HyPlant-DUAL, AVIRIS-NG)',
     date: 'December 2026',
     pdfFile: 'assignments/02_Crop_Trait_Retrieval_Review.pdf',
-    docxFile: 'docs/rgis803-1a2-crop.docx',
+    docxFile: 'assignments-docx/02_Crop_Trait_Retrieval_Review.docx',
   },
   {
     id: 'rgis803-1a2-soc',
@@ -109,7 +131,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Multi-Site Benchmark Review (VNIR–SWIR 400–2500 nm)',
     date: 'December 2026',
     pdfFile: 'assignments/03_Soil_Organic_Carbon_Review.pdf',
-    docxFile: 'docs/rgis803-1a2-soc.docx',
+    docxFile: 'assignments-docx/03_Soil_Organic_Carbon_Review.docx',
   },
   {
     id: 'rgis803-1a2-methane',
@@ -120,7 +142,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Multi-Site Benchmark Review (PRISMA, EMIT, EnMAP, AVIRIS-NG)',
     date: 'December 2026',
     pdfFile: 'assignments/04_Methane_Plume_Detection_Review.pdf',
-    docxFile: 'docs/rgis803-1a2-methane.docx',
+    docxFile: 'assignments-docx/04_Methane_Plume_Detection_Review.docx',
   },
   // RGIS 803 — Hyperspectral Remote Sensing (2A2)
   {
@@ -132,7 +154,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Conceptual Foundations & Three-Dimensional Cube Representation',
     date: 'December 2026',
     pdfFile: 'assignments/Topic_1_Imaging_Modes_and_Data_Cube.pdf',
-    docxFile: 'docs/rgis803-2a2-topic1.docx',
+    docxFile: 'assignments-docx/Topic_1_Imaging_Modes_and_Data_Cube.docx',
   },
   {
     id: 'rgis803-2a2-topic2',
@@ -143,7 +165,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Electronic & Vibrational Spectroscopy (400–2500 nm)',
     date: 'December 2026',
     pdfFile: 'assignments/Topic_2_Absorption_Features_and_Physics.pdf',
-    docxFile: 'docs/rgis803-2a2-topic2.docx',
+    docxFile: 'assignments-docx/Topic_2_Absorption_Features_and_Physics.docx',
   },
   {
     id: 'rgis803-2a2-topic3',
@@ -154,7 +176,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Systematic Multi-Criteria Comparison',
     date: 'December 2026',
     pdfFile: 'assignments/Topic_3_Multispectral_vs_Hyperspectral.pdf',
-    docxFile: 'docs/rgis803-2a2-topic3.docx',
+    docxFile: 'assignments-docx/Topic_3_Multispectral_vs_Hyperspectral.docx',
   },
   {
     id: 'rgis803-2a2-topic4',
@@ -165,7 +187,7 @@ export const ASSIGNMENTS: AssignmentTopic[] = [
     studyArea: 'Hydrothermal Clay Alteration Zones (VNIR–SWIR)',
     date: 'December 2026',
     pdfFile: 'assignments/Topic_4_Sensor_Selection_Clay_Alteration.pdf',
-    docxFile: 'docs/rgis803-2a2-topic4.docx',
+    docxFile: 'assignments-docx/Topic_4_Sensor_Selection_Clay_Alteration.docx',
   },
 ];
 
