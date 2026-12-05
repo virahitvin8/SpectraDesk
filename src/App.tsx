@@ -453,10 +453,16 @@ export default function App() {
                 className="leaf-glass-card"
                 style={{ transform: `translateY(${scrollMotion.eyeY * 0.3}px)` }}
               >
-                <img
-                  src="./hero-leaf.jpg"
-                  alt="Sunlit spectral leaf"
+                <video
                   className="leaf-hero-img"
+                  src="./hero-preview.mp4"
+                  poster="./hero-poster.jpg"
+                  autoPlay={motion}
+                  loop
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-label="SpectraDesk portal preview"
                 />
                 <div className="leaf-glass-overlay">
                   <span className="leaf-chip">PDF · DOCX</span>

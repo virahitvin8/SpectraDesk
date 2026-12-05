@@ -2182,8 +2182,7 @@ body {
 }
 
 .leaf-hero-img {
-  animation: leafKenBurns 9s ease-in-out infinite;
-  will-change: transform;
+  /* Smooth hardware-decoded video playback without extra CSS transform work */
 }
 
 .leaf-glass-card::after {
