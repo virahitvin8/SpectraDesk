@@ -2318,3 +2318,41 @@ body {
   line-height: 1.5;
   color: #cbd5e1;
 }
+
+
+/* ---------------- Multiplayer Cursor Crew Layer ---------------- */
+
+.cursor-crew-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.crew-cursor {
+  position: absolute;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+  opacity: 0.78;
+  transition: left 0.16s linear, top 0.16s linear;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
+}
+
+.crew-tag {
+  margin-top: 14px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 720px) {
+  .cursor-crew-layer {
+    display: none;
+  }
+}

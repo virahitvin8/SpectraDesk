@@ -38,6 +38,7 @@ import {
   type EmailDeliveryResult,
 } from './emailClient';
 import { CommunityPortals } from './components/CommunityPortals';
+import { CursorCrew } from './components/CursorCrew';
 import { UniverseLoader } from './components/UniverseLoader';
 
 type FormatKind = 'pdf' | 'docx';
@@ -354,6 +355,7 @@ export default function App() {
 
   return (
     <div className="world" data-motion={motion ? 'on' : 'off'}>
+      <CursorCrew enabled={motion} />
       <UniverseLoader
         visible={busy === 'email'}
         formatLabel={format.toUpperCase()}
