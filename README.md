@@ -17,13 +17,13 @@
 
 ---
 
-## 🎬 Motion-Graphics Walkthrough
+## 🎬 SpectraDesk Walkthrough (Video with Audio)
 
 <div align="center">
 
-![SpectraDesk Demo](public/spectradesk-demo.gif)
+[![SpectraDesk Walkthrough](public/spectradesk-demo.gif)](public/spectradesk-demo.mp4)
 
-[Watch MP4 Version →](public/spectradesk-demo.mp4)
+**[▶ Watch Full Walkthrough Video with Audio (MP4) →](public/spectradesk-demo.mp4)**
 
 </div>
 
