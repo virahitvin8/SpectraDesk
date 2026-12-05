@@ -13,9 +13,10 @@
  */
 
 const OWNER_EMAIL = 'akshitvinay4636@gmail.com';
-const PORTAL_NAME = 'Akshit via SpectraDesk';
+const PORTAL_NAME = 'SpectraDesk';
 const SITE_URL = 'https://virahitvin8.github.io/SpectraDesk/';
-const SEVA_GIS_URL = 'https://github.com/virahitvin8/seva-gis';
+const SEVA_GIS_URL = 'https://sevagis.dpdns.org/';
+const SEVA_GIS_LOGO_URL = 'https://virahitvin8.github.io/SpectraDesk/seva-gis-logo.png';
 const SPECTRADESK_LOGO_URL = 'https://virahitvin8.github.io/SpectraDesk/spectradesk-icon.png';
 
 const RECENT_USERS_PROP = 'SPECTRADESK_RECENT_USERS';
@@ -84,79 +85,95 @@ function doPost(e) {
     const decodedBytes = Utilities.base64Decode(fileBase64);
     const attachmentBlob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    const subject = `${assignment} (${attachmentType}) - SpectraDesk`;
-
-    const jokes = [
-      'Scientifically proven: opening this attachment burns 0.02 calories and saves 2 hours of cover-page formatting.',
-      'Warning: May cause sudden relief, spontaneous smiling, and finishing your submission before midnight.',
-      'Achievement Unlocked: Zero Margin Tears. Your Times New Roman cover page is already aligned!',
-    ];
-    const funLine = jokes[Math.floor(Math.random() * jokes.length)];
+    const subject = `Your ${assignment} (${attachmentType}) - SpectraDesk`;
 
     const plainBody = [
       `Hi ${studentName},`,
       '',
-      'Take a deep breath — your assignment cover page stress just officially ended!',
-      `Mini-Game Result: YOU WIN! (${funLine})`,
+      'Thank you for using SpectraDesk. Your personalized assignment is attached to this email.',
       '',
-      'Your personalized assignment is attached below:',
-      `- Name: ${studentName}`,
-      `- PID No.: ${pid}`,
-      `- Programme: ${degree}`,
-      `- Course: ${course}`,
-      `- Assignment: ${assignment}`,
-      `- Format: ${attachmentType} (${fileName})`,
+      'Submission Details',
+      `Student Name : ${studentName}`,
+      `PID No.      : ${pid}`,
+      `Programme    : ${degree}`,
+      `Course       : ${course}`,
+      `Assignment   : ${assignment}`,
+      `Attachment   : ${attachmentType} (${fileName})`,
       '',
-      `Visit SpectraDesk: ${SITE_URL}`,
-      `Explore Seva GIS: ${SEVA_GIS_URL}`,
+      `SpectraDesk  : ${SITE_URL}`,
+      `Seva GIS     : ${SEVA_GIS_URL}`,
       '',
-      'Best regards,',
-      'Akshit · SpectraDesk',
+      'Regards,',
+      'SpectraDesk',
     ].join('\n');
 
     const htmlBody = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; max-width: 600px; line-height: 1.6; padding: 14px; background: #f8fafc; border-radius: 14px; border: 1px solid #e2e8f0;">
-        <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px;">
-          <img src="${SPECTRADESK_LOGO_URL}" alt="SpectraDesk" width="38" height="38" style="border-radius: 8px; display: block;" />
-          <div>
-            <div style="font-size: 16px; font-weight: 800; color: #0f172a;">SpectraDesk.</div>
-            <div style="font-size: 12px; color: #64748b;">Stress-Free Assignment Delivery</div>
+      <div style="background-color: #f4f4f5; padding: 32px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #18181b;">
+        <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden;">
+          <!-- Header -->
+          <div style="padding: 22px 28px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 12px;">
+            <a href="${SITE_URL}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 10px;">
+              <img src="${SPECTRADESK_LOGO_URL}" alt="SpectraDesk" width="32" height="32" style="border-radius: 6px; display: block;" />
+              <span style="font-size: 17px; font-weight: 600; color: #09090b; letter-spacing: -0.02em;">SpectraDesk</span>
+            </a>
+          </div>
+
+          <!-- Body -->
+          <div style="padding: 28px;">
+            <p style="font-size: 15px; line-height: 1.6; margin: 0 0 12px; color: #18181b;">
+              Hi ${escapeHtml(studentName)},
+            </p>
+            <p style="font-size: 14px; line-height: 1.6; margin: 0 0 22px; color: #52525b;">
+              Thank you for using SpectraDesk. Your personalized assignment file is attached to this email.
+            </p>
+
+            <!-- Details Table -->
+            <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 24px; border: 1px solid #e4e4e7; border-radius: 8px;">
+              <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #71717a; width: 34%; background-color: #fafafa;">Student Name</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #18181b; font-weight: 500;">${escapeHtml(studentName)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #71717a; background-color: #fafafa;">PID No.</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #18181b;">${escapeHtml(pid)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #71717a; background-color: #fafafa;">Programme</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #18181b;">${escapeHtml(degree)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #71717a; background-color: #fafafa;">Course</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #18181b;">${escapeHtml(course)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #71717a; background-color: #fafafa;">Assignment</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #e4e4e7; color: #18181b;">${escapeHtml(assignment)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 14px; color: #71717a; background-color: #fafafa;">Attachment</td>
+                <td style="padding: 10px 14px; color: #18181b;">${escapeHtml(attachmentType)} &middot; ${escapeHtml(fileName)}</td>
+              </tr>
+            </table>
+
+            <!-- Seva GIS Card -->
+            <div style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 16px; background-color: #fafafa; display: flex; align-items: center; gap: 14px;">
+              <a href="${SEVA_GIS_URL}" style="text-decoration: none; flex-shrink: 0;">
+                <img src="${SEVA_GIS_LOGO_URL}" alt="Seva GIS" width="44" height="44" style="border-radius: 8px; display: block; border: 1px solid #e4e4e7; background-color: #ffffff;" />
+              </a>
+              <div style="font-size: 13px; line-height: 1.45;">
+                <div style="font-weight: 600; color: #09090b; margin-bottom: 2px;">Seva GIS</div>
+                <div style="color: #52525b; margin-bottom: 6px;">Explore geospatial tools and mapping workflows on Seva GIS.</div>
+                <a href="${SEVA_GIS_URL}" style="color: #059669; font-weight: 600; text-decoration: none;">Visit Seva GIS &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div style="padding: 16px 28px; border-top: 1px solid #e4e4e7; background-color: #fafafa; font-size: 12px; color: #71717a; display: flex; justify-content: space-between; align-items: center;">
+            <span>Sent via <a href="${SITE_URL}" style="color: #52525b; text-decoration: none; font-weight: 500;">SpectraDesk</a></span>
+            <span>Automated transactional email</span>
           </div>
         </div>
-
-        <p style="font-size: 15px; margin: 0 0 10px;">Hi <strong>${escapeHtml(studentName)}</strong>,</p>
-        <p style="font-size: 14px; margin: 0 0 14px; color: #334155;">
-          Good news: you just skipped 45 minutes of fighting Word margins!
-        </p>
-
-        <!-- Stress-Free Mini-Game Box -->
-        <div style="background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;">
-          <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; color: #047857; margin-bottom: 6px;">
-            [MINI-GAME: BEAT THE DEADLINE MONSTER]
-          </div>
-          <div style="font-size: 13.5px; color: #065f46; margin-bottom: 8px;">
-            <strong>Your Move:</strong> Opened SpectraDesk &rarr; <strong>CRITICAL HIT! (9999 DMG)</strong><br>
-            <strong>Result:</strong> You win! Your attachment is unlocked below.
-          </div>
-          <div style="font-size: 12.5px; color: #047857; background: #ffffff; border-radius: 8px; padding: 8px 10px; border: 1px dashed #a7f3d0;">
-            ${escapeHtml(funLine)}
-          </div>
-        </div>
-
-        <table style="border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;">
-          <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; width: 34%;">Student Name</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(studentName)}</td></tr>
-          <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">PID No.</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(pid)}</td></tr>
-          <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Programme</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(degree)}</td></tr>
-          <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Course</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(course)}</td></tr>
-          <tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Assignment</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(assignment)}</td></tr>
-          <tr><td style="padding: 8px 12px; background: #f8fafc; font-weight: 600;">Attachment</td><td style="padding: 8px 12px;"><strong>${escapeHtml(attachmentType)}</strong> &middot; ${escapeHtml(fileName)}</td></tr>
-        </table>
-
-        <p style="font-size: 13px; color: #475569; margin: 12px 0 0;">
-          <a href="${SITE_URL}" style="color: #059669; font-weight: 700; text-decoration: none;">Open SpectraDesk</a>
-          &nbsp;&middot;&nbsp;
-          <a href="${SEVA_GIS_URL}" style="color: #0284c7; font-weight: 700; text-decoration: none;">Visit Seva GIS</a>
-        </p>
       </div>
     `;
 
