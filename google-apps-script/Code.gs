@@ -14,6 +14,9 @@
 
 const OWNER_EMAIL = 'akshitvinay4636@gmail.com';
 const PORTAL_NAME = 'SpectraDesk — SHUATS Assignment Portal';
+const SITE_URL = 'https://virahitvin8.github.io/SpectraDesk/#top';
+const SEVA_GIS_URL = 'https://github.com/virahitvin8/seva-gis';
+const SEVA_GIS_LOGO_URL = 'https://virahitvin8.github.io/SpectraDesk/seva-gis-logo.png';
 
 /**
  * Health-check endpoint so opening the Web App URL in a browser confirms it is live.
@@ -77,41 +80,125 @@ function doPost(e) {
     const decodedBytes = Utilities.base64Decode(fileBase64);
     const attachmentBlob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    const subject = `[SpectraDesk] ${course} — ${assignment} (${studentName}, ${pid})`;
+    const subject = `⚡ [SpectraDesk] Mission Complete! Your ${attachmentType} Drop is Ready (${studentName} · ${pid})`;
 
     const plainBody = [
-      `Hello ${studentName},`,
+      `HEY THERE, ${studentName.toUpperCase()}! 👋⚡`,
+      'Welcome to SpectraDesk!',
+      'Thanks a ton for stopping by and giving our platform a try. We hope you had an awesome experience! 💜',
       '',
-      'Thank you for using SpectraDesk — the SHUATS Remote Sensing & GIS Assignment Portal.',
-      'Your personalized assignment file is attached to this email.',
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      '🎮 MISSION STATUS: COMPLETE',
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      '🟢 Platform Access: Successful',
+      '🟢 Experience: Unlocked',
+      '🟢 Files & Attachments: Ready!',
       '',
-      'Submission Details:',
-      `  • Student Name    : ${studentName}`,
-      `  • PID No.         : ${pid}`,
-      `  • Degree          : ${degree}`,
-      `  • Course          : ${course}`,
-      `  • Assignment      : ${assignment}`,
-      `  • Attachment Type : ${attachmentType}`,
-      `  • File Name       : ${fileName}`,
+      '🎁 YOUR REWARDS HAVE ARRIVED!',
+      'Your attachments are ready and waiting for you below. Go ahead and check them out!',
       '',
-      'Best wishes with your coursework!',
-      '— SpectraDesk Portal',
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      "🏆 YOU'VE UNLOCKED YOUR FILE DROP",
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      `👤 Explorer       : ${studentName} (${pid})`,
+      `🎓 Programme      : ${degree}`,
+      `📚 Course         : ${course}`,
+      `📄 Assignment     : ${assignment}`,
+      `📦 Format         : ${attachmentType} (${fileName})`,
+      '',
+      '📂 Your Attachments → Check below',
+      '✨ Your next adventure → Just getting started!',
+      '',
+      `Thanks again for choosing SpectraDesk: ${SITE_URL}`,
+      `🌍 Also visit Seva GIS (Open-Source GIS Portal): ${SEVA_GIS_URL}`,
+      '',
+      'Keep exploring. Keep creating. Stay spectacular! 🌟',
+      'THE SPECTRADESK TEAM',
+      'Your workspace. Your tools. Your creativity.',
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      '⚡ END OF TRANSMISSION ⚡',
     ].join('\n');
 
     const htmlBody = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; max-width: 600px; line-height: 1.6;">
-        <h2 style="color: #0f172a; margin-bottom: 8px;">SpectraDesk Assignment Delivery</h2>
-        <p>Hello <strong>${escapeHtml(studentName)}</strong>,</p>
-        <p>Thank you for using <strong>SpectraDesk</strong> — the SHUATS Remote Sensing &amp; GIS Assignment Portal. Your personalized assignment is attached.</p>
-        <table style="border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px;">
-          <tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Student Name</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(studentName)}</td></tr>
-          <tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">PID No.</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(pid)}</td></tr>
-          <tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Degree</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(degree)}</td></tr>
-          <tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Course</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(course)}</td></tr>
-          <tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Assignment</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(assignment)}</td></tr>
-          <tr><td style="padding: 6px 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Attachment Type</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(attachmentType)}</td></tr>
-        </table>
-        <p style="color: #475569; font-size: 13px;">Best wishes with your coursework!<br>— SpectraDesk Portal (${escapeHtml(OWNER_EMAIL)})</p>
+      <div style="background: #f1f5f9; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a;">
+        <div style="max-width: 620px; margin: 0 auto; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);">
+          <!-- Top Mission Banner -->
+          <div style="background: linear-gradient(135deg, #059669 0%, #0284c7 100%); padding: 26px 24px; color: #ffffff;">
+            <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9;">
+              ⚡ SPECTRADESK · SHUATS GEOTECH PORTAL
+            </div>
+            <h1 style="margin: 8px 0 6px; font-size: 24px; line-height: 1.25;">
+              HEY THERE, ${escapeHtml(studentName.toUpperCase())}! 👋⚡
+            </h1>
+            <p style="margin: 0; font-size: 15px; opacity: 0.95;">
+              Welcome to <strong>SpectraDesk</strong>! Thanks a ton for stopping by and giving our platform a try. We hope you had an awesome experience! 💜
+            </p>
+          </div>
+
+          <div style="padding: 24px;">
+            <!-- Mission Status HUD -->
+            <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+              <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #059669; margin-bottom: 10px;">
+                🎮 MISSION STATUS: COMPLETE
+              </div>
+              <div style="font-size: 14px; line-height: 1.8; color: #1e293b;">
+                🟢 <strong>Platform Access:</strong> Successful<br>
+                🟢 <strong>Experience:</strong> Unlocked<br>
+                🟢 <strong>Files &amp; Attachments:</strong> Ready!
+              </div>
+            </div>
+
+            <!-- Rewards Banner -->
+            <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+              <div style="font-size: 14px; font-weight: 800; color: #065f46; margin-bottom: 4px;">
+                🎁 YOUR REWARDS HAVE ARRIVED!
+              </div>
+              <p style="margin: 0; font-size: 13.5px; color: #047857;">
+                Your personalized attachments are ready and waiting for you below. Go ahead and check them out!
+              </p>
+            </div>
+
+            <!-- File Drop Card -->
+            <div style="border: 1.5px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 20px;">
+              <div style="background: #0f172a; color: #ffffff; padding: 10px 16px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em;">
+                🏆 YOU'VE UNLOCKED YOUR FILE DROP
+              </div>
+              <table style="border-collapse: collapse; width: 100%; font-size: 13.5px;">
+                <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700; width: 34%;">Student Name</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(studentName)}</td></tr>
+                <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">PID No.</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(pid)}</td></tr>
+                <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Programme</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(degree)}</td></tr>
+                <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Course</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(course)}</td></tr>
+                <tr><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Assignment</td><td style="padding: 8px 14px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(assignment)}</td></tr>
+                <tr><td style="padding: 8px 14px; background: #f8fafc; font-weight: 700;">Attachment</td><td style="padding: 8px 14px;"><strong>${escapeHtml(attachmentType)}</strong> · ${escapeHtml(fileName)}</td></tr>
+              </table>
+              <div style="padding: 12px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 13px; color: #334155;">
+                📂 <strong>Your Attachments</strong> → Check below<br>
+                ✨ <strong>Your next adventure</strong> → Just getting started!
+              </div>
+            </div>
+
+            <!-- Seva GIS Spotlight -->
+            <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid #bae6fd; background: #f0f9ff; border-radius: 12px; margin-bottom: 20px;">
+              <img src="${SEVA_GIS_LOGO_URL}" alt="Seva GIS" width="48" height="48" style="border-radius: 10px; background: #ffffff; border: 1px solid #cbd5e1; padding: 4px; display: block;" />
+              <div style="font-size: 13px; line-height: 1.5;">
+                <div style="font-weight: 800; color: #0369a1;">🌍 Visit Seva GIS</div>
+                <div style="color: #334155;">Explore our open-source GIS portal &amp; geospatial tools!</div>
+                <a href="${SEVA_GIS_URL}" style="color: #0284c7; font-weight: 700; text-decoration: none;">Open Seva GIS →</a>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="text-align: center; font-size: 13px; color: #475569; line-height: 1.7; border-top: 1px solid #e2e8f0; padding-top: 18px;">
+              Thanks again for choosing <a href="${SITE_URL}" style="color: #059669; font-weight: 700; text-decoration: none;">SpectraDesk</a>.<br>
+              Keep exploring. Keep creating. Stay spectacular! 🌟<br><br>
+              <strong style="color: #0f172a;">THE SPECTRADESK TEAM</strong><br>
+              <span style="font-size: 12px;">Your workspace. Your tools. Your creativity.</span><br>
+              <div style="margin-top: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #64748b;">
+                ⚡ END OF TRANSMISSION ⚡
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     `;
 
