@@ -18,8 +18,11 @@ const SITE_URL = 'https://virahitvin8.github.io/SpectraDesk/#top';
 const SEVA_GIS_URL = 'https://github.com/virahitvin8/seva-gis';
 const SEVA_GIS_LOGO_URL = 'https://virahitvin8.github.io/SpectraDesk/seva-gis-logo.png';
 
+const RECENT_USERS_PROP = 'SPECTRADESK_RECENT_USERS';
+
 /**
- * Health-check endpoint so opening the Web App URL in a browser confirms it is live.
+ * Health-check endpoint so opening the Web App URL in a browser confirms it is live
+ * and returns the list of real users who have recently used the portal.
  */
 function doGet() {
   return jsonResponse({
@@ -27,6 +30,7 @@ function doGet() {
     service: PORTAL_NAME,
     sender: OWNER_EMAIL,
     message: 'SpectraDesk Gmail delivery webhook is active.',
+    recentUsers: getRecentUsers_(),
   });
 }
 
@@ -209,9 +213,12 @@ function doPost(e) {
       replyTo: OWNER_EMAIL,
     });
 
+    const recentUsers = recordRecentUser_(studentName, course);
+
     return jsonResponse({
       ok: true,
       message: `Email sent to ${targetEmail} from ${OWNER_EMAIL} with ${attachmentType} attachment.`,
+      recentUsers: recentUsers,
     });
   } catch (err) {
     return jsonResponse({
@@ -232,6 +239,37 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function getRecentUsers_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(RECENT_USERS_PROP);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function recordRecentUser_(studentName, course) {
+  const parts = String(studentName || '').trim().split(/\s+/).filter(Boolean);
+  const firstName = parts[0] || 'Explorer';
+  const initials =
+    parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : firstName.slice(0, 2).toUpperCase();
+  const shortCourse = String(course || '').split('—')[0].trim() || 'Assignment';
+  const list = getRecentUsers_();
+  const entry = {
+    id: String(Date.now()),
+    initials: initials,
+    name: firstName,
+    course: shortCourse,
+    time: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+  };
+  const next = [entry].concat(list).slice(0, 8);
+  PropertiesService.getScriptProperties().setProperty(RECENT_USERS_PROP, JSON.stringify(next));
+  return next;
 }
 
 function jsonResponse(payload) {

@@ -32,6 +32,7 @@ import {
 import { generatePersonalizedPdf } from './pdfGenerator';
 import { generatePersonalizedDocx } from './docxGenerator';
 import {
+  getEmailWebhookUrl,
   isEmailDeliveryConfigured,
   sendAssignmentEmail,
   type EmailDeliveryResult,
@@ -103,11 +104,7 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    return [
-      { id: '1', initials: 'AV', name: 'Akshit V.', course: 'RGIS: 804', time: 'Recently' },
-      { id: '2', initials: 'RS', name: 'Riya S.', course: 'RGIS: 803', time: 'Recently' },
-      { id: '3', initials: 'AK', name: 'Aman K.', course: 'RGIS: 803', time: 'Earlier' },
-    ];
+    return [];
   });
   const [activeTickerIdx, setActiveTickerIdx] = useState(0);
   const [motion, setMotion] = useState(
@@ -137,6 +134,27 @@ export default function App() {
     (acc[item.group] ??= []).push(item);
     return acc;
   }, {});
+
+  // Load real users from Google Apps Script on mount
+  useEffect(() => {
+    const url = getEmailWebhookUrl();
+    if (!url) return;
+    fetch(url)
+      .then((r) => r.json())
+      .then((data: { recentUsers?: RecentExplorer[] }) => {
+        if (Array.isArray(data.recentUsers) && data.recentUsers.length > 0) {
+          setRecentExplorers(data.recentUsers);
+          try {
+            localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(data.recentUsers));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // ignore network errors
+      });
+  }, []);
 
   // Cycle recent explorer profile bubbles one by one
   useEffect(() => {
@@ -448,7 +466,7 @@ export default function App() {
             <span className="quest-line" />
             <div>
               <span className="quest-number">03</span>
-              <span>DOWNLOAD OR EMAIL</span>
+              <span>SEND TO EMAIL</span>
             </div>
           </div>
 

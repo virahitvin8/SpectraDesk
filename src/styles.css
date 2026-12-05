@@ -2156,3 +2156,47 @@ body {
   animation: none;
   opacity: 1;
 }
+
+
+/* Continuous animated leaf motion (GIF-like sunlit breathing & shimmer) */
+@keyframes leafKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-8px, -6px, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sunShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.leaf-hero-img {
+  animation: leafKenBurns 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.leaf-glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  animation: sunShimmer 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.world[data-motion='off'] .leaf-hero-img,
+.world[data-motion='off'] .leaf-glass-card::after {
+  animation: none;
+}
