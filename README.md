@@ -73,24 +73,19 @@
 
 <br /><br />
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="public/spectradesk-demo.mp4">
-        <img src="public/spectradesk-demo.gif" alt="SpectraDesk Mobile Walkthrough (Full 47s)" width="240" />
-      </a>
-      <br />
-      <b><a href="public/spectradesk-demo.mp4">▶ Video 1 →</a></b>
-    </td>
-    <td align="center" width="50%">
-      <a href="public/hero-preview.mp4">
-        <img src="public/hero-preview.gif" alt="SpectraDesk Live Site Showcase (Full 58s)" width="380" />
-      </a>
-      <br />
-      <b><a href="public/hero-preview.mp4">▶ Video 2 →</a></b>
-    </td>
-  </tr>
-</table>
+<a href="public/spectradesk-demo.mp4">
+  <img src="public/spectradesk-demo-v2.gif" alt="SpectraDesk Mobile Walkthrough (10s)" width="240" />
+</a>
+<br />
+<b><a href="public/spectradesk-demo.mp4">▶ Video 1 →</a></b>
+
+<br /><br />
+
+<a href="public/hero-preview.mp4">
+  <img src="public/hero-preview.gif" alt="SpectraDesk Live Site Showcase (Full 58s)" width="380" />
+</a>
+<br />
+<b><a href="public/hero-preview.mp4">▶ Video 2 →</a></b>
 
 <br />
 
