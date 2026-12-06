@@ -73,19 +73,28 @@
 
 <br /><br />
 
-<video src="https://virahitvin8.github.io/SpectraDesk/spectradesk-demo.mp4" poster="public/spectradesk-demo.gif" width="320" controls autoplay muted loop playsinline>
-  <a href="public/spectradesk-demo.mp4">
-    <img src="public/spectradesk-demo.gif" alt="SpectraDesk Active Walkthrough Video" width="320" />
-  </a>
-</video>
-
-<a href="public/spectradesk-demo.mp4">
-  <img src="public/spectradesk-demo.gif" alt="SpectraDesk Active Walkthrough Preview" width="320" />
-</a>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="public/spectradesk-demo.mp4">
+        <img src="public/spectradesk-demo.gif" alt="SpectraDesk Mobile Walkthrough (Full 47s)" width="240" />
+      </a>
+      <br />
+      <b><a href="public/spectradesk-demo.mp4">▶ Video 1: Full Portal Walkthrough (MP4 + Audio) →</a></b>
+    </td>
+    <td align="center" width="50%">
+      <a href="public/hero-preview.mp4">
+        <img src="public/hero-preview.gif" alt="SpectraDesk Live Site Showcase (Full 58s)" width="380" />
+      </a>
+      <br />
+      <b><a href="public/hero-preview.mp4">▶ Video 2: Live Portal Showcase (MP4 + Audio) →</a></b>
+    </td>
+  </tr>
+</table>
 
 <br />
 
-**[▶ Play Full Walkthrough Video with Audio (MP4) →](public/spectradesk-demo.mp4)** · **[🎬 Watch on RepoClip →](https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df)**
+**[🎬 Watch on RepoClip →](https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df)**
 
 </div>
 
