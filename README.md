@@ -80,21 +80,20 @@
         <img src="public/spectradesk-demo.gif" alt="SpectraDesk Mobile Walkthrough (Full 47s)" width="240" />
       </a>
       <br />
-      <b><a href="public/spectradesk-demo.mp4">▶ Video 1: Full Portal Walkthrough (MP4 + Audio) →</a></b>
+      <b><a href="public/spectradesk-demo.mp4">▶ Video 1 →</a></b>
     </td>
     <td align="center" width="50%">
       <a href="public/hero-preview.mp4">
         <img src="public/hero-preview.gif" alt="SpectraDesk Live Site Showcase (Full 58s)" width="380" />
       </a>
       <br />
-      <b><a href="public/hero-preview.mp4">▶ Video 2: Live Portal Showcase (MP4 + Audio) →</a></b>
+      <b><a href="public/hero-preview.mp4">▶ Video 2 →</a></b>
     </td>
   </tr>
 </table>
 
 <br />
 
-**[🎬 Watch on RepoClip →](https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df)**
 
 </div>
 
