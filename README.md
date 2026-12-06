@@ -67,11 +67,25 @@
 
 <br />
 
-<a href="public/spectradesk-demo.mp4">
-  <img src="public/spectradesk-demo.gif" alt="SpectraDesk Portal Walkthrough" width="280" />
+<a href="https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df">
+  <img src="https://repoclip.io/api/badge/d21ae741-d428-43eb-8f56-a1f7216571df" alt="SpectraDesk Assignment Portal RepoClip" />
 </a>
 
-**[▶ Watch Full Walkthrough Video with Audio (MP4) →](public/spectradesk-demo.mp4)** · **[🎬 Watch on RepoClip →](https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df)**
+<br /><br />
+
+<video src="https://virahitvin8.github.io/SpectraDesk/spectradesk-demo.mp4" poster="public/spectradesk-demo.gif" width="320" controls autoplay muted loop playsinline>
+  <a href="public/spectradesk-demo.mp4">
+    <img src="public/spectradesk-demo.gif" alt="SpectraDesk Active Walkthrough Video" width="320" />
+  </a>
+</video>
+
+<a href="public/spectradesk-demo.mp4">
+  <img src="public/spectradesk-demo.gif" alt="SpectraDesk Active Walkthrough Preview" width="320" />
+</a>
+
+<br />
+
+**[▶ Play Full Walkthrough Video with Audio (MP4) →](public/spectradesk-demo.mp4)** · **[🎬 Watch on RepoClip →](https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df)**
 
 </div>
 
