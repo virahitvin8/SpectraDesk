@@ -509,6 +509,90 @@ export default function App() {
             </div>
           </div>
 
+          <section className="portal-viz-panel reveal" style={staggerStyle(1)} aria-label="Portal Telemetry and Badges">
+            <div className="portal-badges-row">
+              <a
+                href="https://github.com/virahitvin8/SpectraDesk/actions/workflows/deploy.yml"
+                target="_blank"
+                rel="noreferrer"
+                className="badge-link"
+              >
+                <img
+                  src="https://github.com/virahitvin8/SpectraDesk/actions/workflows/deploy.yml/badge.svg"
+                  alt="Deploy to GitHub Pages"
+                  loading="lazy"
+                />
+              </a>
+              <a
+                href="https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df"
+                target="_blank"
+                rel="noreferrer"
+                className="badge-link"
+              >
+                <img
+                  src="https://repoclip.io/api/badge/d21ae741-d428-43eb-8f56-a1f7216571df"
+                  alt="SpectraDesk Assignment Portal Video"
+                  loading="lazy"
+                />
+              </a>
+              <a
+                href="https://github.com/virahitvin8/SpectraDesk"
+                target="_blank"
+                rel="noreferrer"
+                className="badge-link"
+              >
+                <img
+                  src="https://img.shields.io/github/last-commit/virahitvin8/SpectraDesk?style=flat-square&color=10b981&label=Updated"
+                  alt="Last Commit"
+                  loading="lazy"
+                />
+              </a>
+              <span className="viz-pill">
+                <span className="status-dot" />
+                24/7 Cloud Webhook
+              </span>
+              <span className="viz-pill">
+                Queue: <strong>{selectedIds.length}</strong> / {ASSIGNMENTS.length}
+              </span>
+              <span className="viz-pill">
+                Engine: <strong>{format.toUpperCase()}</strong>
+              </span>
+            </div>
+
+            <div className="viz-bars-grid">
+              <div className="viz-bar-card">
+                <div className="viz-bar-head">
+                  <span>RGIS: 803 · Hyperspectral RS</span>
+                  <strong>8 / 10 papers</strong>
+                </div>
+                <div className="viz-track">
+                  <div className="viz-fill viz-fill-emerald" style={{ width: '80%' }} />
+                </div>
+              </div>
+              <div className="viz-bar-card">
+                <div className="viz-bar-head">
+                  <span>RGIS: 804 · Microwave RS</span>
+                  <strong>2 / 10 papers</strong>
+                </div>
+                <div className="viz-track">
+                  <div className="viz-fill viz-fill-sky" style={{ width: '20%' }} />
+                </div>
+              </div>
+              <div className="viz-bar-card">
+                <div className="viz-bar-head">
+                  <span>Selected Queue Progress</span>
+                  <strong>{Math.round((selectedIds.length / ASSIGNMENTS.length) * 100)}%</strong>
+                </div>
+                <div className="viz-track">
+                  <div
+                    className="viz-fill viz-fill-amber"
+                    style={{ width: `${Math.max(4, Math.round((selectedIds.length / ASSIGNMENTS.length) * 100))}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section className="workspace" id="build">
             <div className="picker reveal" style={staggerStyle(0)}>
               <div className="section-kicker">01 / CHOOSE THE COURSE</div>
