@@ -50,6 +50,21 @@
   </a>
 </p>
 
+<p>
+  <a href="https://virahitvin8.github.io/SpectraDesk/">
+    <img src="public/badges/spectradesk-live.svg" alt="SpectraDesk 24/7 Cloud Live" />
+  </a>
+  <a href="https://virahitvin8.github.io/SpectraDesk/#build">
+    <img src="public/badges/assignments-ready.svg" alt="10 Papers Ready" />
+  </a>
+  <a href="https://virahitvin8.github.io/SpectraDesk/#build">
+    <img src="public/badges/formats-supported.svg" alt="PDF and DOCX Supported" />
+  </a>
+  <a href="https://virahitvin8.github.io/SpectraDesk/">
+    <img src="public/badges/zero-cost.svg" alt="100% Free and Fast" />
+  </a>
+</p>
+
 <br />
 
 <a href="public/spectradesk-demo.mp4">

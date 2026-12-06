@@ -2411,6 +2411,13 @@ body {
   border-radius: 4px;
 }
 
+.custom-svg-badge {
+  height: 24px;
+  width: auto;
+  border-radius: 6px;
+  box-shadow: 0 3px 10px -4px rgba(15, 23, 42, 0.18);
+}
+
 .viz-pill {
   display: inline-flex;
   align-items: center;

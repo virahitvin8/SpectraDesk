@@ -547,6 +547,10 @@ export default function App() {
                   loading="lazy"
                 />
               </a>
+              <img src="./badges/spectradesk-live.svg" alt="SpectraDesk 24/7 Cloud Live" className="custom-svg-badge" />
+              <img src="./badges/assignments-ready.svg" alt="10 Papers Ready" className="custom-svg-badge" />
+              <img src="./badges/formats-supported.svg" alt="PDF and DOCX Supported" className="custom-svg-badge" />
+              <img src="./badges/zero-cost.svg" alt="100% Free and Fast" className="custom-svg-badge" />
               <span className="viz-pill">
                 <span className="status-dot" />
                 24/7 Cloud Webhook
