@@ -14,169 +14,13 @@ interface PageStylePreviewProps {
 
 function renderMiniBorder(style: PageStyle, w: number, h: number) {
   const m = 10;
-  const { primaryHex: p, secondaryHex: s, borderKind } = style;
-
-  switch (borderKind) {
-    case 'double-diamond':
-      return (
-        <>
-          <rect x={m} y={m} width={w - m * 2} height={h - m * 2} fill="none" stroke={p} strokeWidth={1.5} />
-          <rect x={m + 3.5} y={m + 3.5} width={w - (m + 3.5) * 2} height={h - (m + 3.5) * 2} fill="none" stroke={s} strokeWidth={0.75} />
-          {[
-            [m + 1.5, m + 1.5],
-            [w - m - 1.5, m + 1.5],
-            [m + 1.5, h - m - 1.5],
-            [w - m - 1.5, h - m - 1.5],
-          ].map(([cx, cy], i) => (
-            <polygon
-              key={i}
-              points={`${cx},${cy - 3.5} ${cx + 3.5},${cy} ${cx},${cy + 3.5} ${cx - 3.5},${cy}`}
-              fill={p}
-            />
-          ))}
-        </>
-      );
-    case 'ornate-bracket':
-      return (
-        <>
-          <rect x={m + 3.5} y={m + 3.5} width={w - (m + 3.5) * 2} height={h - (m + 3.5) * 2} fill="none" stroke={s} strokeWidth={0.7} />
-          {[
-            [m, m, 1, 1],
-            [w - m, m, -1, 1],
-            [m, h - m, 1, -1],
-            [w - m, h - m, -1, -1],
-          ].map(([cx, cy, dx, dy], i) => (
-            <g key={i}>
-              <line x1={cx} y1={cy} x2={cx + dx * 16} y2={cy} stroke={p} strokeWidth={2} />
-              <line x1={cx} y1={cy} x2={cx} y2={cy + dy * 16} stroke={p} strokeWidth={2} />
-              <circle cx={cx + dx * 6} cy={cy + dy * 6} r={1.6} fill={p} />
-            </g>
-          ))}
-        </>
-      );
-    case 'stepped-deco':
-      return (
-        <>
-          <rect x={m} y={m} width={w - m * 2} height={h - m * 2} fill="none" stroke={p} strokeWidth={1.3} />
-          {[
-            [m, m, 1, 1],
-            [w - m, m, -1, 1],
-            [m, h - m, 1, -1],
-            [w - m, h - m, -1, -1],
-          ].map(([cx, cy, dx, dy], i) => (
-            <polyline
-              key={i}
-              points={`${cx + dx * 11},${cy + dy * 3} ${cx + dx * 11},${cy + dy * 6} ${cx + dx * 6},${cy + dy * 6} ${cx + dx * 6},${cy + dy * 11} ${cx + dx * 3},${cy + dy * 11}`}
-              fill="none"
-              stroke={s}
-              strokeWidth={1.1}
-            />
-          ))}
-        </>
-      );
-    case 'triple-academic':
-      return (
-        <>
-          {[0, 2.8, 5.6].map((off, idx) => (
-            <rect
-              key={idx}
-              x={m + off}
-              y={m + off}
-              width={w - (m + off) * 2}
-              height={h - (m + off) * 2}
-              fill="none"
-              stroke={idx === 0 ? p : s}
-              strokeWidth={idx === 0 ? 1.3 : 0.65}
-            />
-          ))}
-          {[
-            [m, m],
-            [w - m - 4.5, m],
-            [m, h - m - 4.5],
-            [w - m - 4.5, h - m - 4.5],
-          ].map(([sx, sy], i) => (
-            <rect key={i} x={sx} y={sy} width={4.5} height={4.5} fill={p} />
-          ))}
-        </>
-      );
-    case 'bevel-frame': {
-      const b = 12;
-      const x1 = m;
-      const y1 = m;
-      const x2 = w - m;
-      const y2 = h - m;
-      const outer = `${x1 + b},${y1} ${x2 - b},${y1} ${x2},${y1 + b} ${x2},${y2 - b} ${x2 - b},${y2} ${x1 + b},${y2} ${x1},${y2 - b} ${x1},${y1 + b}`;
-      const ix1 = x1 + 3.5;
-      const iy1 = y1 + 3.5;
-      const ix2 = x2 - 3.5;
-      const iy2 = y2 - 3.5;
-      const ib = 10;
-      const inner = `${ix1 + ib},${iy1} ${ix2 - ib},${iy1} ${ix2},${iy1 + ib} ${ix2},${iy2 - ib} ${ix2 - ib},${iy2} ${ix1 + ib},${iy2} ${ix1},${iy2 - ib} ${ix1},${iy1 + ib}`;
-      return (
-        <>
-          <polygon points={outer} fill="none" stroke={p} strokeWidth={1.4} />
-          <polygon points={inner} fill="none" stroke={s} strokeWidth={0.7} />
-        </>
-      );
-    }
-    case 'architect-frame':
-      return (
-        <>
-          <rect x={m + 2.5} y={m + 2.5} width={w - (m + 2.5) * 2} height={h - (m + 2.5) * 2} fill="none" stroke={s} strokeWidth={0.7} />
-          {[
-            [m, m, 1, 1],
-            [w - m, m, -1, 1],
-            [m, h - m, 1, -1],
-            [w - m, h - m, -1, -1],
-          ].map(([cx, cy, dx, dy], i) => (
-            <g key={i}>
-              <line x1={cx} y1={cy} x2={cx + dx * 14} y2={cy} stroke={p} strokeWidth={1.6} />
-              <line x1={cx} y1={cy} x2={cx} y2={cy + dy * 14} stroke={p} strokeWidth={1.6} />
-            </g>
-          ))}
-          <line x1={w / 2 - 14} y1={m} x2={w / 2 + 14} y2={m} stroke={p} strokeWidth={1.6} />
-          <line x1={w / 2 - 14} y1={h - m} x2={w / 2 + 14} y2={h - m} stroke={p} strokeWidth={1.6} />
-          <line x1={m} y1={h / 2 - 14} x2={m} y2={h / 2 + 14} stroke={p} strokeWidth={1.6} />
-          <line x1={w - m} y1={h / 2 - 14} x2={w - m} y2={h / 2 + 14} stroke={p} strokeWidth={1.6} />
-        </>
-      );
-    case 'ribbon-polygon':
-      return (
-        <>
-          <rect x={m} y={m} width={w - m * 2} height={h - m * 2} fill="none" stroke={s} strokeWidth={0.8} />
-          <line x1={m + 8} y1={m} x2={w - m - 8} y2={m} stroke={p} strokeWidth={2.2} />
-          <line x1={m + 8} y1={h - m} x2={w - m - 8} y2={h - m} stroke={p} strokeWidth={2.2} />
-          {[
-            [m + 3.5, m + 3.5],
-            [w - m - 3.5, m + 3.5],
-            [m + 3.5, h - m - 3.5],
-            [w - m - 3.5, h - m - 3.5],
-          ].map(([cx, cy], i) => (
-            <polygon
-              key={i}
-              points={`${cx},${cy - 3.5} ${cx + 3.5},${cy} ${cx},${cy + 3.5} ${cx - 3.5},${cy}`}
-              fill={p}
-            />
-          ))}
-        </>
-      );
-    case 'mat-dashed-inner':
-      return (
-        <>
-          <rect x={m} y={m} width={w - m * 2} height={h - m * 2} fill="none" stroke={p} strokeWidth={1.4} />
-          <rect
-            x={m + 4}
-            y={m + 4}
-            width={w - (m + 4) * 2}
-            height={h - (m + 4) * 2}
-            fill="none"
-            stroke={s}
-            strokeWidth={0.9}
-            strokeDasharray="4 3"
-          />
-        </>
-      );
-  }
+  const { primaryHex: p, secondaryHex: s } = style;
+  return (
+    <>
+      <rect x={m} y={m} width={w - m * 2} height={h - m * 2} fill="none" stroke={p} strokeWidth={1.4} />
+      <rect x={m + 3.5} y={m + 3.5} width={w - (m + 3.5) * 2} height={h - (m + 3.5) * 2} fill="none" stroke={s} strokeWidth={0.75} />
+    </>
+  );
 }
 
 export function PageStylePreview({
@@ -337,26 +181,6 @@ export function PageStylePreview({
                 />
               </g>
             )}
-
-            {/* Header & footer accent rules */}
-            <line
-              x1={m + 14}
-              y1={m + 7}
-              x2={svgW - m - 14}
-              y2={m + 7}
-              stroke={style.secondaryHex}
-              strokeWidth={0.75}
-              strokeDasharray={style.headerFooterKind === 'dashed-rule' ? '4 3' : undefined}
-            />
-            <line
-              x1={m + 14}
-              y1={svgH - m - 7}
-              x2={svgW - m - 14}
-              y2={svgH - m - 7}
-              stroke={style.secondaryHex}
-              strokeWidth={0.75}
-              strokeDasharray={style.headerFooterKind === 'dashed-rule' ? '4 3' : undefined}
-            />
 
             {/* Complementary parallel inner vector accents (logo frame + bottom box frame) */}
             <rect

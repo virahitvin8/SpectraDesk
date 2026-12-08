@@ -371,19 +371,6 @@ export const PAGE_STYLES: PageStyle[] = [
 
 const BORDER_INSET = 26;
 
-function drawDiamond(
-  page: PDFPage,
-  cx: number,
-  cy: number,
-  r: number,
-  color: RGB,
-): void {
-  page.drawSvgPath(
-    `M ${cx} ${cy + r} L ${cx + r} ${cy} L ${cx} ${cy - r} L ${cx - r} ${cy} Z`,
-    { color },
-  );
-}
-
 function drawParallelCornerTicks(
   page: PDFPage,
   x: number,
@@ -420,25 +407,6 @@ function drawParallelCornerTicks(
 }
 
 /**
- * Draw subtle parallel inner margin corner ticks on all pages (complementary to the main outer border).
- */
-function drawParallelInnerMarginAccents(page: PDFPage, style: PageStyle): void {
-  const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
-  const innerInset = BORDER_INSET + 14;
-  drawParallelCornerTicks(
-    page,
-    ox + innerInset,
-    oy + innerInset,
-    W - innerInset * 2,
-    H - innerInset * 2,
-    style.secondary,
-    10,
-    0.55,
-    0.5,
-  );
-}
-
-/**
  * Draw a transparent matching inside shade inside the CropBox-safe border frame.
  * Safe for both Page 1 and copied body pages without obscuring text or charts.
  */
@@ -451,7 +419,7 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
     width: W - m * 2,
     height: H - m * 2,
     color: style.primary,
-    opacity: 0.18,
+    opacity: 0.07,
   });
   // Subtle inner header & footer accent wash
   page.drawRectangle({
@@ -460,7 +428,7 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
     width: W - (m + 4) * 2,
     height: 10,
     color: style.primary,
-    opacity: 0.12,
+    opacity: 0.04,
   });
   page.drawRectangle({
     x: ox + m + 4,
@@ -468,7 +436,7 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
     width: W - (m + 4) * 2,
     height: 10,
     color: style.primary,
-    opacity: 0.12,
+    opacity: 0.04,
   });
 }
 
@@ -512,413 +480,29 @@ function drawPageDecorations(
   page: PDFPage,
   style: PageStyle,
   ornamentImg: PDFImage | null = null,
-  pngBorderImg: PDFImage | null = null,
 ): void {
   const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
-  const { primary, secondary, borderKind, headerFooterKind } = style;
+  const { primary, secondary } = style;
   const m = BORDER_INSET;
 
-  // Draw PNG border as the main page border (full page coverage)
-  if (pngBorderImg) {
-    const imgAspect = pngBorderImg.height / pngBorderImg.width;
-    const pageAspect = H / W;
-    let drawW, drawH, drawX, drawY;
+  // Clean double-rectangle outer frame matching the PNG page border preview
+  page.drawRectangle({
+    x: ox + m,
+    y: oy + m,
+    width: W - m * 2,
+    height: H - m * 2,
+    borderColor: primary,
+    borderWidth: 1.4,
+  });
+  page.drawRectangle({
+    x: ox + m + 4,
+    y: oy + m + 4,
+    width: W - (m + 4) * 2,
+    height: H - (m + 4) * 2,
+    borderColor: secondary,
+    borderWidth: 0.75,
+  });
 
-    if (imgAspect > pageAspect) {
-      // Image is taller - fit to height
-      drawH = H;
-      drawW = H / imgAspect;
-      drawX = ox + (W - drawW) / 2;
-      drawY = oy;
-    } else {
-      // Image is wider - fit to width
-      drawW = W;
-      drawH = W * imgAspect;
-      drawX = ox;
-      drawY = oy + (H - drawH) / 2;
-    }
-
-    page.drawImage(pngBorderImg, {
-      x: drawX,
-      y: drawY,
-      width: drawW,
-      height: drawH,
-      opacity: 0.92,
-    });
-  }
-
-  switch (borderKind) {
-    case 'double-diamond': {
-      page.drawRectangle({
-        x: ox + m,
-        y: oy + m,
-        width: W - m * 2,
-        height: H - m * 2,
-        borderColor: primary,
-        borderWidth: 1.4,
-      });
-      page.drawRectangle({
-        x: ox + m + 4,
-        y: oy + m + 4,
-        width: W - (m + 4) * 2,
-        height: H - (m + 4) * 2,
-        borderColor: secondary,
-        borderWidth: 0.65,
-      });
-      for (const [cx, cy] of [
-        [ox + m + 2, oy + m + 2],
-        [ox + W - m - 2, oy + m + 2],
-        [ox + m + 2, oy + H - m - 2],
-        [ox + W - m - 2, oy + H - m - 2],
-      ]) {
-        drawDiamond(page, cx, cy, 3.6, primary);
-      }
-      break;
-    }
-    case 'ornate-bracket': {
-      page.drawRectangle({
-        x: ox + m + 4,
-        y: oy + m + 4,
-        width: W - (m + 4) * 2,
-        height: H - (m + 4) * 2,
-        borderColor: secondary,
-        borderWidth: 0.6,
-      });
-      const len = 22;
-      const corners: Array<[number, number, number, number]> = [
-        [ox + m, oy + m, 1, 1],
-        [ox + W - m, oy + m, -1, 1],
-        [ox + m, oy + H - m, 1, -1],
-        [ox + W - m, oy + H - m, -1, -1],
-      ];
-      for (const [cx, cy, dx, dy] of corners) {
-        page.drawLine({
-          start: { x: cx, y: cy },
-          end: { x: cx + dx * len, y: cy },
-          thickness: 2.0,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: cx, y: cy },
-          end: { x: cx, y: cy + dy * len },
-          thickness: 2.0,
-          color: primary,
-        });
-        page.drawCircle({
-          x: cx + dx * 7,
-          y: cy + dy * 7,
-          size: 1.6,
-          color: primary,
-        });
-      }
-      break;
-    }
-    case 'stepped-deco': {
-      page.drawRectangle({
-        x: ox + m,
-        y: oy + m,
-        width: W - m * 2,
-        height: H - m * 2,
-        borderColor: primary,
-        borderWidth: 1.2,
-      });
-      const s1 = 14;
-      const s2 = 7;
-      const corners: Array<[number, number, number, number]> = [
-        [ox + m, oy + m, 1, 1],
-        [ox + W - m, oy + m, -1, 1],
-        [ox + m, oy + H - m, 1, -1],
-        [ox + W - m, oy + H - m, -1, -1],
-      ];
-      for (const [cx, cy, dx, dy] of corners) {
-        page.drawLine({
-          start: { x: cx + dx * s1, y: cy + dy * 4 },
-          end: { x: cx + dx * s1, y: cy + dy * s2 },
-          thickness: 1.0,
-          color: secondary,
-        });
-        page.drawLine({
-          start: { x: cx + dx * s1, y: cy + dy * s2 },
-          end: { x: cx + dx * s2, y: cy + dy * s2 },
-          thickness: 1.0,
-          color: secondary,
-        });
-        page.drawLine({
-          start: { x: cx + dx * s2, y: cy + dy * s2 },
-          end: { x: cx + dx * s2, y: cy + dy * s1 },
-          thickness: 1.0,
-          color: secondary,
-        });
-        page.drawLine({
-          start: { x: cx + dx * s2, y: cy + dy * s1 },
-          end: { x: cx + dx * 4, y: cy + dy * s1 },
-          thickness: 1.0,
-          color: secondary,
-        });
-      }
-      break;
-    }
-    case 'triple-academic': {
-      const offsets = [0, 3, 6];
-      const widths = [1.3, 0.55, 0.55];
-      offsets.forEach((off, idx) => {
-        const inset = m + off;
-        page.drawRectangle({
-          x: ox + inset,
-          y: oy + inset,
-          width: W - inset * 2,
-          height: H - inset * 2,
-          borderColor: idx === 0 ? primary : secondary,
-          borderWidth: widths[idx],
-        });
-      });
-      const sq = 5;
-      for (const [sx, sy] of [
-        [ox + m + 0.5, oy + m + 0.5],
-        [ox + W - m - sq - 0.5, oy + m + 0.5],
-        [ox + m + 0.5, oy + H - m - sq - 0.5],
-        [ox + W - m - sq - 0.5, oy + H - m - sq - 0.5],
-      ]) {
-        page.drawRectangle({ x: sx, y: sy, width: sq, height: sq, color: primary });
-      }
-      break;
-    }
-    case 'bevel-frame': {
-      const bev = 16;
-      const x1 = ox + m;
-      const y1 = oy + m;
-      const x2 = ox + W - m;
-      const y2 = oy + H - m;
-      const outerPath = `M ${x1 + bev} ${y1} L ${x2 - bev} ${y1} L ${x2} ${y1 + bev} L ${x2} ${y2 - bev} L ${x2 - bev} ${y2} L ${x1 + bev} ${y2} L ${x1} ${y2 - bev} L ${x1} ${y1 + bev} Z`;
-      page.drawSvgPath(outerPath, {
-        borderColor: primary,
-        borderWidth: 1.35,
-      });
-      const ib = 13;
-      const ix1 = x1 + 4;
-      const iy1 = y1 + 4;
-      const ix2 = x2 - 4;
-      const iy2 = y2 - 4;
-      const innerPath = `M ${ix1 + ib} ${iy1} L ${ix2 - ib} ${iy1} L ${ix2} ${iy1 + ib} L ${ix2} ${iy2 - ib} L ${ix2 - ib} ${iy2} L ${ix1 + ib} ${iy2} L ${ix1} ${iy2 - ib} L ${ix1} ${iy1 + ib} Z`;
-      page.drawSvgPath(innerPath, {
-        borderColor: secondary,
-        borderWidth: 0.6,
-      });
-      break;
-    }
-    case 'architect-frame': {
-      page.drawRectangle({
-        x: ox + m + 3,
-        y: oy + m + 3,
-        width: W - (m + 3) * 2,
-        height: H - (m + 3) * 2,
-        borderColor: secondary,
-        borderWidth: 0.65,
-      });
-      const len = 18;
-      for (const [cx, cy, dx, dy] of [
-        [ox + m, oy + m, 1, 1],
-        [ox + W - m, oy + m, -1, 1],
-        [ox + m, oy + H - m, 1, -1],
-        [ox + W - m, oy + H - m, -1, -1],
-      ]) {
-        page.drawLine({
-          start: { x: cx, y: cy },
-          end: { x: cx + dx * len, y: cy },
-          thickness: 1.6,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: cx, y: cy },
-          end: { x: cx, y: cy + dy * len },
-          thickness: 1.6,
-          color: primary,
-        });
-      }
-      // Mid-edge architectural ticks
-      const midX = ox + W / 2;
-      const midY = oy + H / 2;
-      page.drawLine({
-        start: { x: midX - 18, y: oy + m },
-        end: { x: midX + 18, y: oy + m },
-        thickness: 1.6,
-        color: primary,
-      });
-      page.drawLine({
-        start: { x: midX - 18, y: oy + H - m },
-        end: { x: midX + 18, y: oy + H - m },
-        thickness: 1.6,
-        color: primary,
-      });
-      page.drawLine({
-        start: { x: ox + m, y: midY - 18 },
-        end: { x: ox + m, y: midY + 18 },
-        thickness: 1.6,
-        color: primary,
-      });
-      page.drawLine({
-        start: { x: ox + W - m, y: midY - 18 },
-        end: { x: ox + W - m, y: midY + 18 },
-        thickness: 1.6,
-        color: primary,
-      });
-      break;
-    }
-    case 'ribbon-polygon': {
-      page.drawRectangle({
-        x: ox + m,
-        y: oy + m,
-        width: W - m * 2,
-        height: H - m * 2,
-        borderColor: secondary,
-        borderWidth: 0.75,
-      });
-      // Top & bottom framed accent ribbons
-      page.drawLine({
-        start: { x: ox + m + 10, y: oy + H - m },
-        end: { x: ox + W - m - 10, y: oy + H - m },
-        thickness: 2.2,
-        color: primary,
-      });
-      page.drawLine({
-        start: { x: ox + m + 10, y: oy + m },
-        end: { x: ox + W - m - 10, y: oy + m },
-        thickness: 2.2,
-        color: primary,
-      });
-      for (const [cx, cy] of [
-        [ox + m + 4, oy + m + 4],
-        [ox + W - m - 4, oy + m + 4],
-        [ox + m + 4, oy + H - m - 4],
-        [ox + W - m - 4, oy + H - m - 4],
-      ]) {
-        drawDiamond(page, cx, cy, 4.2, primary);
-      }
-      break;
-    }
-    case 'mat-dashed-inner': {
-      page.drawRectangle({
-        x: ox + m,
-        y: oy + m,
-        width: W - m * 2,
-        height: H - m * 2,
-        borderColor: primary,
-        borderWidth: 1.35,
-      });
-      page.drawRectangle({
-        x: ox + m + 5,
-        y: oy + m + 5,
-        width: W - (m + 5) * 2,
-        height: H - (m + 5) * 2,
-        borderColor: secondary,
-        borderWidth: 0.9,
-        borderDashArray: [6, 4],
-      });
-      break;
-    }
-  }
-
-  // Subtle header & footer accent rules safely inside the 26pt border and outside 54pt body margin
-  const topY = oy + H - m - 9;
-  const botY = oy + m + 9;
-  const xL = ox + m + 18;
-  const xR = ox + W - m - 18;
-  const midX = ox + W / 2;
-
-  for (const y of [topY, botY]) {
-    switch (headerFooterKind) {
-      case 'minimal-line': {
-        page.drawLine({
-          start: { x: xL, y },
-          end: { x: xR, y },
-          thickness: 0.55,
-          color: secondary,
-        });
-        break;
-      }
-      case 'double-rule': {
-        page.drawLine({
-          start: { x: xL, y },
-          end: { x: xR, y },
-          thickness: 0.7,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: xL + 24, y: y === topY ? y - 2.2 : y + 2.2 },
-          end: { x: xR - 24, y: y === topY ? y - 2.2 : y + 2.2 },
-          thickness: 0.45,
-          color: secondary,
-        });
-        break;
-      }
-      case 'dashed-rule': {
-        page.drawLine({
-          start: { x: xL, y },
-          end: { x: xR, y },
-          thickness: 0.65,
-          color: secondary,
-          dashArray: [5, 4],
-        });
-        break;
-      }
-      case 'rule-with-diamond': {
-        page.drawLine({
-          start: { x: xL, y },
-          end: { x: midX - 10, y },
-          thickness: 0.6,
-          color: secondary,
-        });
-        page.drawLine({
-          start: { x: midX + 10, y },
-          end: { x: xR, y },
-          thickness: 0.6,
-          color: secondary,
-        });
-        drawDiamond(page, midX, y, 2.8, primary);
-        break;
-      }
-      case 'centered-tick': {
-        page.drawLine({
-          start: { x: xL, y },
-          end: { x: xR, y },
-          thickness: 0.5,
-          color: secondary,
-        });
-        page.drawLine({
-          start: { x: midX - 24, y },
-          end: { x: midX + 24, y },
-          thickness: 1.4,
-          color: primary,
-        });
-        break;
-      }
-      case 'split-bar': {
-        page.drawLine({
-          start: { x: xL, y },
-          end: { x: midX - 16, y },
-          thickness: 0.7,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: midX + 16, y },
-          end: { x: xR, y },
-          thickness: 0.7,
-          color: primary,
-        });
-        page.drawRectangle({
-          x: midX - 1.5,
-          y: y - 1.5,
-          width: 3,
-          height: 3,
-          color: secondary,
-        });
-        break;
-      }
-    }
-  }
-
-  // Complementary parallel inner margin accents
-  drawParallelInnerMarginAccents(page, style);
   if (ornamentImg) {
     drawOrnamentalCorners(page, ornamentImg);
   }
@@ -1308,22 +892,8 @@ export async function generatePersonalizedPdf(
     }
   }
 
-  // Load PNG border image for main page border
-  let pngBorderImg: PDFImage | null = null;
-  if (style.pngBorder) {
-    try {
-      const pngBytes = await fetch(assetUrl(`borders/${style.pngBorder}.png`)).then((r) => {
-        if (!r.ok) throw new Error('pngBorder');
-        return r.arrayBuffer();
-      });
-      pngBorderImg = await pdf.embedPng(pngBytes);
-    } catch {
-      pngBorderImg = null;
-    }
-  }
-
-  // Apply chosen page style (CropBox-safe border + header/footer accent rules) to Page 1
-  drawPageDecorations(page, style, ornamentImg, pngBorderImg);
+  // Apply chosen page style (CropBox-safe double-line frame + PNG corner borders) to Page 1
+  drawPageDecorations(page, style, ornamentImg);
 
   // 8. Append the untouched body pages, replacing the original cover page,
   // and apply the same matching inside shade + border decorations across all body pages.
@@ -1333,7 +903,7 @@ export async function generatePersonalizedPdf(
     const copied = await pdf.copyPages(sourceDoc, bodyIndices);
     for (const p of copied) {
       drawPageTint(p, style);
-      drawPageDecorations(p, style, ornamentImg, pngBorderImg);
+      drawPageDecorations(p, style, ornamentImg);
       pdf.addPage(p);
     }
   }

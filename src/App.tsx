@@ -116,9 +116,7 @@ export default function App() {
   const [previewIndex, setPreviewIndex] = useState(0);
   const [degreeKey, setDegreeKey] = useState<DegreeKey>('M.Sc.');
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
-  const [phdCourseName, setPhdCourseName] = useState<string>(
-    'M.Tech. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
-  );
+  const [phdCourseName, setPhdCourseName] = useState<string>('');
   const [name, setName] = useState('');
   const [pid, setPid] = useState('');
   const [date, setDate] = useState('');
@@ -820,7 +818,7 @@ export default function App() {
                         type="text"
                         required
                         maxLength={120}
-                        placeholder="e.g. M.Tech. Remote Sensing and GIS (2nd Year, IIIrd Sem)"
+                        placeholder="Enter Ph.D. course / programme name"
                         value={phdCourseName}
                         onChange={(event) => {
                           setPhdCourseName(event.target.value);
