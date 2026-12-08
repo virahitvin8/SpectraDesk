@@ -950,18 +950,6 @@ async function embedQrPng(
   return pdf.embedPng(bytes);
 }
 
-function drawSubtleCornerQr(page: PDFPage, qrImg: PDFImage): void {
-  const { x: ox, y: oy, width: W } = page.getCropBox();
-  const size = 20;
-  page.drawImage(qrImg, {
-    x: ox + W - 56,
-    y: oy + 38,
-    width: size,
-    height: size,
-    opacity: 0.2,
-  });
-}
-
 function drawFinalPageSealQr(
   page: PDFPage,
   qrImg: PDFImage,
@@ -1282,21 +1270,14 @@ export async function generatePersonalizedPdf(
     }
   }
 
-  // 9. Embed scannable QR codes: subtle disguised QR on non-final pages,
-  // and high-contrast SHUATS logo + QR seal with upward arrow & "Scan me" on the final page.
+  // 9. Embed scannable SHUATS logo + QR seal with upward arrow & "Scan me" on the final page only.
   const qrUrl = buildCompactQrUrl(assignment.id, name, pid, degreeText, student.date);
-  const [subtleQrImg, sealQrImg] = await Promise.all([
-    embedQrPng(pdf, qrUrl, '#475569', '#ffffff', 0),
-    embedQrPng(pdf, qrUrl, '#0f172a', '#ffffff', 1),
-  ]);
+  const sealQrImg = await embedQrPng(pdf, qrUrl, '#0f172a', '#ffffff', 1);
   const allPages = pdf.getPages();
-  allPages.forEach((p, idx) => {
-    if (idx === allPages.length - 1) {
-      drawFinalPageSealQr(p, sealQrImg, logoImg, style, bold);
-    } else {
-      drawSubtleCornerQr(p, subtleQrImg);
-    }
-  });
+  const lastPage = allPages[allPages.length - 1];
+  if (lastPage) {
+    drawFinalPageSealQr(lastPage, sealQrImg, logoImg, style, bold);
+  }
 
   pdf.setTitle(toWinAnsi(assignment.title));
   pdf.setAuthor(toWinAnsi(name));
