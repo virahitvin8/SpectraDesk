@@ -121,9 +121,9 @@ flowchart LR
 
 <div align="center">
 
-[![How to Use SpectraDesk with Credentials and Email Delivery](public/spectradesk-howto.gif)](public/spectradesk-howto.mp4)
+[![How to Use SpectraDesk with Credentials and Email Delivery Demo](public/spectradesk-howto.gif)](public/spectradesk-howto.mp4)
 
-**[▶ Watch Credentials & Email Delivery Video (MP4) →](public/spectradesk-howto.mp4)**
+**[▶ Watch Live Credential & Email Delivery Demo Video (MP4) →](public/spectradesk-howto.mp4)**
 
 <br />
 
