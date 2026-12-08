@@ -10,17 +10,14 @@ export interface StudentDetails {
 }
 
 type BorderKind =
-  | 'double-line'
-  | 'corner-bracket'
-  | 'dashed-accent'
-  | 'classic-frame'
-  | 'inset-thin'
-  | 'top-bottom-bar'
-  | 'stepped-corner'
-  | 'accent-spine'
-  | 'petal-mosaic'
-  | 'gradient-ribbon'
-  | 'abstract-organic';
+  | 'double-diamond'
+  | 'ornate-bracket'
+  | 'stepped-deco'
+  | 'triple-academic'
+  | 'bevel-frame'
+  | 'architect-frame'
+  | 'ribbon-polygon'
+  | 'mat-dashed-inner';
 
 type HeaderFooterKind =
   | 'rule-with-diamond'
@@ -36,7 +33,6 @@ interface PageStyle {
   headerFooterKind: HeaderFooterKind;
   primary: RGB;
   secondary: RGB;
-  pageTint: RGB;
   boxBg: RGB;
   boxBorder: RGB;
 }
@@ -44,581 +40,517 @@ interface PageStyle {
 const PAGE_STYLES: PageStyle[] = [
   {
     id: 'navy-double-diamond',
-    borderKind: 'double-line',
+    borderKind: 'double-diamond',
     headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.086, 0.227, 0.42),
-    secondary: rgb(0.45, 0.58, 0.74),
-    pageTint: rgb(0.985, 0.99, 0.998),
+    primary: rgb(0.086, 0.227, 0.42), // Navy
+    secondary: rgb(0.38, 0.53, 0.72),
     boxBg: rgb(0.965, 0.978, 0.995),
     boxBorder: rgb(0.76, 0.82, 0.9),
   },
   {
-    id: 'emerald-corner-double',
-    borderKind: 'corner-bracket',
+    id: 'royal-purple-ornate',
+    borderKind: 'ornate-bracket',
     headerFooterKind: 'double-rule',
-    primary: rgb(0.063, 0.42, 0.322),
-    secondary: rgb(0.44, 0.7, 0.61),
-    pageTint: rgb(0.982, 0.995, 0.99),
+    primary: rgb(0.35, 0.14, 0.56), // Royal Purple
+    secondary: rgb(0.62, 0.46, 0.78),
+    boxBg: rgb(0.98, 0.966, 0.994),
+    boxBorder: rgb(0.83, 0.75, 0.91),
+  },
+  {
+    id: 'emerald-stepped-deco',
+    borderKind: 'stepped-deco',
+    headerFooterKind: 'centered-tick',
+    primary: rgb(0.055, 0.41, 0.31), // Emerald
+    secondary: rgb(0.38, 0.67, 0.57),
     boxBg: rgb(0.96, 0.988, 0.978),
     boxBorder: rgb(0.72, 0.86, 0.8),
   },
   {
-    id: 'burgundy-classic-tick',
-    borderKind: 'classic-frame',
-    headerFooterKind: 'centered-tick',
-    primary: rgb(0.51, 0.11, 0.17),
-    secondary: rgb(0.76, 0.48, 0.52),
-    pageTint: rgb(0.996, 0.986, 0.986),
+    id: 'burgundy-triple-academic',
+    borderKind: 'triple-academic',
+    headerFooterKind: 'split-bar',
+    primary: rgb(0.51, 0.11, 0.17), // Burgundy
+    secondary: rgb(0.75, 0.46, 0.51),
     boxBg: rgb(0.992, 0.97, 0.972),
     boxBorder: rgb(0.88, 0.76, 0.78),
   },
   {
-    id: 'slate-dashed-split',
-    borderKind: 'dashed-accent',
-    headerFooterKind: 'split-bar',
-    primary: rgb(0.2, 0.27, 0.36),
-    secondary: rgb(0.55, 0.62, 0.71),
-    pageTint: rgb(0.986, 0.989, 0.994),
-    boxBg: rgb(0.968, 0.975, 0.985),
-    boxBorder: rgb(0.78, 0.82, 0.88),
-  },
-  {
-    id: 'teal-inset-minimal',
-    borderKind: 'inset-thin',
+    id: 'teal-bevel-frame',
+    borderKind: 'bevel-frame',
     headerFooterKind: 'minimal-line',
-    primary: rgb(0.05, 0.39, 0.45),
-    secondary: rgb(0.45, 0.71, 0.75),
-    pageTint: rgb(0.982, 0.994, 0.996),
+    primary: rgb(0.05, 0.39, 0.45), // Teal
+    secondary: rgb(0.41, 0.69, 0.74),
     boxBg: rgb(0.96, 0.986, 0.99),
     boxBorder: rgb(0.73, 0.86, 0.89),
   },
   {
-    id: 'indigo-topbar-diamond',
-    borderKind: 'top-bottom-bar',
+    id: 'indigo-architect',
+    borderKind: 'architect-frame',
     headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.21, 0.22, 0.52),
-    secondary: rgb(0.55, 0.57, 0.79),
-    pageTint: rgb(0.986, 0.987, 0.998),
+    primary: rgb(0.2, 0.21, 0.52), // Indigo
+    secondary: rgb(0.51, 0.53, 0.78),
     boxBg: rgb(0.968, 0.97, 0.995),
     boxBorder: rgb(0.78, 0.8, 0.91),
   },
   {
-    id: 'amber-stepped-dashed',
-    borderKind: 'stepped-corner',
-    headerFooterKind: 'dashed-rule',
-    primary: rgb(0.56, 0.34, 0.08),
-    secondary: rgb(0.78, 0.62, 0.4),
-    pageTint: rgb(0.996, 0.991, 0.982),
-    boxBg: rgb(0.992, 0.982, 0.962),
-    boxBorder: rgb(0.89, 0.81, 0.7),
-  },
-  {
-    id: 'cobalt-spine-minimal',
-    borderKind: 'accent-spine',
-    headerFooterKind: 'minimal-line',
-    primary: rgb(0.11, 0.32, 0.65),
-    secondary: rgb(0.5, 0.66, 0.88),
-    pageTint: rgb(0.984, 0.99, 0.998),
-    boxBg: rgb(0.964, 0.978, 0.996),
-    boxBorder: rgb(0.76, 0.84, 0.94),
-  },
-  {
-    id: 'forest-double-tick',
-    borderKind: 'double-line',
-    headerFooterKind: 'centered-tick',
-    primary: rgb(0.14, 0.36, 0.2),
-    secondary: rgb(0.51, 0.68, 0.55),
-    pageTint: rgb(0.985, 0.994, 0.987),
+    id: 'forest-ribbon-polygon',
+    borderKind: 'ribbon-polygon',
+    headerFooterKind: 'double-rule',
+    primary: rgb(0.13, 0.35, 0.19), // Forest
+    secondary: rgb(0.47, 0.66, 0.52),
     boxBg: rgb(0.966, 0.986, 0.97),
     boxBorder: rgb(0.76, 0.86, 0.78),
   },
   {
-    id: 'plum-corner-split',
-    borderKind: 'corner-bracket',
-    headerFooterKind: 'split-bar',
-    primary: rgb(0.38, 0.17, 0.44),
+    id: 'plum-mat-dashed',
+    borderKind: 'mat-dashed-inner',
+    headerFooterKind: 'dashed-rule',
+    primary: rgb(0.38, 0.17, 0.44), // Plum
     secondary: rgb(0.66, 0.5, 0.72),
-    pageTint: rgb(0.993, 0.986, 0.996),
     boxBg: rgb(0.984, 0.968, 0.99),
     boxBorder: rgb(0.85, 0.77, 0.89),
   },
   {
-    id: 'ocean-dashed-double',
-    borderKind: 'dashed-accent',
-    headerFooterKind: 'double-rule',
-    primary: rgb(0.06, 0.34, 0.52),
-    secondary: rgb(0.45, 0.67, 0.81),
-    pageTint: rgb(0.983, 0.992, 0.997),
-    boxBg: rgb(0.962, 0.982, 0.994),
-    boxBorder: rgb(0.74, 0.84, 0.91),
-  },
-  {
-    id: 'charcoal-classic-diamond',
-    borderKind: 'classic-frame',
-    headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.18, 0.2, 0.22),
-    secondary: rgb(0.54, 0.56, 0.59),
-    pageTint: rgb(0.988, 0.989, 0.99),
-    boxBg: rgb(0.972, 0.974, 0.977),
-    boxBorder: rgb(0.8, 0.81, 0.83),
-  },
-  {
-    id: 'terracotta-inset-tick',
-    borderKind: 'inset-thin',
+    id: 'terracotta-double-diamond',
+    borderKind: 'double-diamond',
     headerFooterKind: 'centered-tick',
-    primary: rgb(0.62, 0.25, 0.15),
-    secondary: rgb(0.82, 0.56, 0.48),
-    pageTint: rgb(0.996, 0.988, 0.984),
+    primary: rgb(0.62, 0.25, 0.15), // Terracotta
+    secondary: rgb(0.82, 0.54, 0.45),
     boxBg: rgb(0.992, 0.974, 0.966),
     boxBorder: rgb(0.9, 0.79, 0.74),
   },
   {
-    id: 'sapphire-stepped-minimal',
-    borderKind: 'stepped-corner',
-    headerFooterKind: 'minimal-line',
-    primary: rgb(0.1, 0.27, 0.54),
-    secondary: rgb(0.48, 0.62, 0.83),
-    pageTint: rgb(0.984, 0.989, 0.998),
-    boxBg: rgb(0.964, 0.976, 0.995),
-    boxBorder: rgb(0.76, 0.82, 0.92),
-  },
-  {
-    id: 'olive-topbar-dashed',
-    borderKind: 'top-bottom-bar',
-    headerFooterKind: 'dashed-rule',
-    primary: rgb(0.32, 0.39, 0.16),
-    secondary: rgb(0.62, 0.68, 0.48),
-    pageTint: rgb(0.991, 0.994, 0.983),
-    boxBg: rgb(0.98, 0.986, 0.964),
-    boxBorder: rgb(0.83, 0.86, 0.74),
-  },
-  {
-    id: 'midnight-spine-double',
-    borderKind: 'accent-spine',
-    headerFooterKind: 'double-rule',
-    primary: rgb(0.08, 0.18, 0.34),
-    secondary: rgb(0.44, 0.54, 0.69),
-    pageTint: rgb(0.985, 0.989, 0.996),
-    boxBg: rgb(0.966, 0.976, 0.991),
-    boxBorder: rgb(0.76, 0.81, 0.89),
-  },
-  {
-    id: 'wine-double-split',
-    borderKind: 'double-line',
+    id: 'cobalt-ornate-bracket',
+    borderKind: 'ornate-bracket',
     headerFooterKind: 'split-bar',
-    primary: rgb(0.45, 0.12, 0.25),
+    primary: rgb(0.11, 0.32, 0.65), // Cobalt
+    secondary: rgb(0.48, 0.65, 0.88),
+    boxBg: rgb(0.964, 0.978, 0.996),
+    boxBorder: rgb(0.76, 0.84, 0.94),
+  },
+  {
+    id: 'wine-stepped-deco',
+    borderKind: 'stepped-deco',
+    headerFooterKind: 'rule-with-diamond',
+    primary: rgb(0.45, 0.12, 0.25), // Wine
     secondary: rgb(0.73, 0.49, 0.58),
-    pageTint: rgb(0.995, 0.986, 0.99),
     boxBg: rgb(0.99, 0.97, 0.978),
     boxBorder: rgb(0.87, 0.76, 0.81),
   },
   {
-    id: 'spruce-corner-dashed',
-    borderKind: 'corner-bracket',
-    headerFooterKind: 'dashed-rule',
-    primary: rgb(0.08, 0.35, 0.33),
-    secondary: rgb(0.46, 0.67, 0.65),
-    pageTint: rgb(0.983, 0.994, 0.993),
-    boxBg: rgb(0.962, 0.986, 0.984),
-    boxBorder: rgb(0.74, 0.85, 0.84),
-  },
-  {
-    id: 'bronze-classic-split',
-    borderKind: 'classic-frame',
-    headerFooterKind: 'split-bar',
-    primary: rgb(0.46, 0.31, 0.14),
+    id: 'bronze-triple-academic',
+    borderKind: 'triple-academic',
+    headerFooterKind: 'double-rule',
+    primary: rgb(0.46, 0.31, 0.14), // Bronze
     secondary: rgb(0.73, 0.6, 0.45),
-    pageTint: rgb(0.995, 0.991, 0.984),
     boxBg: rgb(0.99, 0.982, 0.966),
     boxBorder: rgb(0.87, 0.81, 0.72),
   },
   {
-    id: 'steel-inset-diamond',
-    borderKind: 'inset-thin',
-    headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.22, 0.31, 0.41),
-    secondary: rgb(0.56, 0.64, 0.73),
-    pageTint: rgb(0.986, 0.99, 0.995),
+    id: 'sapphire-bevel-frame',
+    borderKind: 'bevel-frame',
+    headerFooterKind: 'centered-tick',
+    primary: rgb(0.1, 0.27, 0.54), // Sapphire
+    secondary: rgb(0.46, 0.61, 0.83),
+    boxBg: rgb(0.964, 0.976, 0.995),
+    boxBorder: rgb(0.76, 0.82, 0.92),
+  },
+  {
+    id: 'charcoal-architect',
+    borderKind: 'architect-frame',
+    headerFooterKind: 'minimal-line',
+    primary: rgb(0.18, 0.2, 0.23), // Charcoal
+    secondary: rgb(0.52, 0.55, 0.59),
+    boxBg: rgb(0.972, 0.974, 0.977),
+    boxBorder: rgb(0.8, 0.81, 0.83),
+  },
+  {
+    id: 'maroon-ribbon-polygon',
+    borderKind: 'ribbon-polygon',
+    headerFooterKind: 'split-bar',
+    primary: rgb(0.47, 0.09, 0.12), // Maroon
+    secondary: rgb(0.72, 0.44, 0.47),
+    boxBg: rgb(0.992, 0.969, 0.97),
+    boxBorder: rgb(0.88, 0.75, 0.76),
+  },
+  {
+    id: 'jade-mat-dashed',
+    borderKind: 'mat-dashed-inner',
+    headerFooterKind: 'dashed-rule',
+    primary: rgb(0.07, 0.36, 0.34), // Jade
+    secondary: rgb(0.44, 0.66, 0.64),
+    boxBg: rgb(0.962, 0.986, 0.984),
+    boxBorder: rgb(0.74, 0.85, 0.84),
+  },
+  {
+    id: 'slate-blue-double-diamond',
+    borderKind: 'double-diamond',
+    headerFooterKind: 'double-rule',
+    primary: rgb(0.22, 0.31, 0.42), // Slate Blue
+    secondary: rgb(0.54, 0.63, 0.73),
     boxBg: rgb(0.968, 0.977, 0.988),
     boxBorder: rgb(0.78, 0.83, 0.89),
   },
-  // Template-inspired variants (pink_petals, gradient_report, abstract_handdrawn)
   {
-    id: 'pink-petals-mosaic',
-    borderKind: 'petal-mosaic',
+    id: 'crimson-ornate-bracket',
+    borderKind: 'ornate-bracket',
+    headerFooterKind: 'rule-with-diamond',
+    primary: rgb(0.6, 0.12, 0.16), // Crimson
+    secondary: rgb(0.8, 0.47, 0.5),
+    boxBg: rgb(0.994, 0.971, 0.973),
+    boxBorder: rgb(0.89, 0.76, 0.78),
+  },
+  {
+    id: 'olive-stepped-deco',
+    borderKind: 'stepped-deco',
+    headerFooterKind: 'dashed-rule',
+    primary: rgb(0.32, 0.39, 0.16), // Olive
+    secondary: rgb(0.61, 0.67, 0.47),
+    boxBg: rgb(0.98, 0.986, 0.964),
+    boxBorder: rgb(0.83, 0.86, 0.74),
+  },
+  {
+    id: 'midnight-triple-academic',
+    borderKind: 'triple-academic',
     headerFooterKind: 'minimal-line',
-    primary: rgb(0.54, 0.055, 0.23), // #8A0E3B deep berry
-    secondary: rgb(0.95, 0.45, 0.71), // #F472B6 rose pink
-    pageTint: rgb(0.996, 0.988, 0.992),
-    boxBg: rgb(0.992, 0.974, 0.984),
-    boxBorder: rgb(0.89, 0.76, 0.83),
-  },
-  {
-    id: 'gradient-report-ribbon',
-    borderKind: 'gradient-ribbon',
-    headerFooterKind: 'double-rule',
-    primary: rgb(0.22, 0.26, 0.33), // #384254 slate charcoal
-    secondary: rgb(0.72, 0.77, 0.84), // #B8C4D6 silver mist
-    pageTint: rgb(0.984, 0.987, 0.992),
-    boxBg: rgb(0.968, 0.973, 0.982),
-    boxBorder: rgb(0.8, 0.84, 0.9),
-  },
-  {
-    id: 'abstract-handdrawn-organic',
-    borderKind: 'abstract-organic',
-    headerFooterKind: 'split-bar',
-    primary: rgb(0.082, 0.196, 0.298), // #15324C deep navy
-    secondary: rgb(0.29, 0.761, 0.604), // #4AC29A mint teal
-    pageTint: rgb(0.989, 0.989, 0.982),
-    boxBg: rgb(0.974, 0.98, 0.976),
-    boxBorder: rgb(0.76, 0.83, 0.84),
+    primary: rgb(0.07, 0.16, 0.31), // Midnight
+    secondary: rgb(0.42, 0.52, 0.67),
+    boxBg: rgb(0.966, 0.976, 0.991),
+    boxBorder: rgb(0.76, 0.81, 0.89),
   },
 ];
 
+const BORDER_INSET = 26;
+
+function drawDiamond(
+  page: PDFPage,
+  cx: number,
+  cy: number,
+  r: number,
+  color: RGB,
+): void {
+  page.drawSvgPath(
+    `M ${cx} ${cy + r} L ${cx + r} ${cy} L ${cx} ${cy - r} L ${cx - r} ${cy} Z`,
+    { color },
+  );
+}
+
+/**
+ * Draw a transparent matching inside shade inside the CropBox-safe border frame.
+ * Safe for both Page 1 and copied body pages without obscuring text or charts.
+ */
 function drawPageTint(page: PDFPage, style: PageStyle): void {
-  const { width: W, height: H } = page.getSize();
+  const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
+  const m = BORDER_INSET;
   page.drawRectangle({
-    x: 0,
-    y: 0,
-    width: W,
-    height: H,
-    color: style.pageTint,
+    x: ox + m,
+    y: oy + m,
+    width: W - m * 2,
+    height: H - m * 2,
+    color: style.primary,
+    opacity: 0.055,
+  });
+  // Subtle inner header & footer accent wash
+  page.drawRectangle({
+    x: ox + m + 4,
+    y: oy + H - m - 14,
+    width: W - (m + 4) * 2,
+    height: 10,
+    color: style.primary,
+    opacity: 0.04,
+  });
+  page.drawRectangle({
+    x: ox + m + 4,
+    y: oy + m + 4,
+    width: W - (m + 4) * 2,
+    height: 10,
+    color: style.primary,
+    opacity: 0.04,
   });
 }
 
 function drawPageDecorations(page: PDFPage, style: PageStyle): void {
-  const { width: W, height: H } = page.getSize();
+  const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
   const { primary, secondary, borderKind, headerFooterKind } = style;
+  const m = BORDER_INSET;
 
   switch (borderKind) {
-    case 'classic-frame': {
+    case 'double-diamond': {
       page.drawRectangle({
-        x: 20,
-        y: 20,
-        width: W - 40,
-        height: H - 40,
+        x: ox + m,
+        y: oy + m,
+        width: W - m * 2,
+        height: H - m * 2,
         borderColor: primary,
-        borderWidth: 1.25,
+        borderWidth: 1.4,
       });
+      page.drawRectangle({
+        x: ox + m + 4,
+        y: oy + m + 4,
+        width: W - (m + 4) * 2,
+        height: H - (m + 4) * 2,
+        borderColor: secondary,
+        borderWidth: 0.65,
+      });
+      for (const [cx, cy] of [
+        [ox + m + 2, oy + m + 2],
+        [ox + W - m - 2, oy + m + 2],
+        [ox + m + 2, oy + H - m - 2],
+        [ox + W - m - 2, oy + H - m - 2],
+      ]) {
+        drawDiamond(page, cx, cy, 3.6, primary);
+      }
       break;
     }
-    case 'double-line': {
+    case 'ornate-bracket': {
       page.drawRectangle({
-        x: 17,
-        y: 17,
-        width: W - 34,
-        height: H - 34,
+        x: ox + m + 4,
+        y: oy + m + 4,
+        width: W - (m + 4) * 2,
+        height: H - (m + 4) * 2,
+        borderColor: secondary,
+        borderWidth: 0.6,
+      });
+      const len = 22;
+      const corners: Array<[number, number, number, number]> = [
+        [ox + m, oy + m, 1, 1],
+        [ox + W - m, oy + m, -1, 1],
+        [ox + m, oy + H - m, 1, -1],
+        [ox + W - m, oy + H - m, -1, -1],
+      ];
+      for (const [cx, cy, dx, dy] of corners) {
+        page.drawLine({
+          start: { x: cx, y: cy },
+          end: { x: cx + dx * len, y: cy },
+          thickness: 2.0,
+          color: primary,
+        });
+        page.drawLine({
+          start: { x: cx, y: cy },
+          end: { x: cx, y: cy + dy * len },
+          thickness: 2.0,
+          color: primary,
+        });
+        page.drawCircle({
+          x: cx + dx * 7,
+          y: cy + dy * 7,
+          size: 1.6,
+          color: primary,
+        });
+      }
+      break;
+    }
+    case 'stepped-deco': {
+      page.drawRectangle({
+        x: ox + m,
+        y: oy + m,
+        width: W - m * 2,
+        height: H - m * 2,
+        borderColor: primary,
+        borderWidth: 1.2,
+      });
+      const s1 = 14;
+      const s2 = 7;
+      const corners: Array<[number, number, number, number]> = [
+        [ox + m, oy + m, 1, 1],
+        [ox + W - m, oy + m, -1, 1],
+        [ox + m, oy + H - m, 1, -1],
+        [ox + W - m, oy + H - m, -1, -1],
+      ];
+      for (const [cx, cy, dx, dy] of corners) {
+        page.drawLine({
+          start: { x: cx + dx * s1, y: cy + dy * 4 },
+          end: { x: cx + dx * s1, y: cy + dy * s2 },
+          thickness: 1.0,
+          color: secondary,
+        });
+        page.drawLine({
+          start: { x: cx + dx * s1, y: cy + dy * s2 },
+          end: { x: cx + dx * s2, y: cy + dy * s2 },
+          thickness: 1.0,
+          color: secondary,
+        });
+        page.drawLine({
+          start: { x: cx + dx * s2, y: cy + dy * s2 },
+          end: { x: cx + dx * s2, y: cy + dy * s1 },
+          thickness: 1.0,
+          color: secondary,
+        });
+        page.drawLine({
+          start: { x: cx + dx * s2, y: cy + dy * s1 },
+          end: { x: cx + dx * 4, y: cy + dy * s1 },
+          thickness: 1.0,
+          color: secondary,
+        });
+      }
+      break;
+    }
+    case 'triple-academic': {
+      const offsets = [0, 3, 6];
+      const widths = [1.3, 0.55, 0.55];
+      offsets.forEach((off, idx) => {
+        const inset = m + off;
+        page.drawRectangle({
+          x: ox + inset,
+          y: oy + inset,
+          width: W - inset * 2,
+          height: H - inset * 2,
+          borderColor: idx === 0 ? primary : secondary,
+          borderWidth: widths[idx],
+        });
+      });
+      const sq = 5;
+      for (const [sx, sy] of [
+        [ox + m + 0.5, oy + m + 0.5],
+        [ox + W - m - sq - 0.5, oy + m + 0.5],
+        [ox + m + 0.5, oy + H - m - sq - 0.5],
+        [ox + W - m - sq - 0.5, oy + H - m - sq - 0.5],
+      ]) {
+        page.drawRectangle({ x: sx, y: sy, width: sq, height: sq, color: primary });
+      }
+      break;
+    }
+    case 'bevel-frame': {
+      const bev = 16;
+      const x1 = ox + m;
+      const y1 = oy + m;
+      const x2 = ox + W - m;
+      const y2 = oy + H - m;
+      const outerPath = `M ${x1 + bev} ${y1} L ${x2 - bev} ${y1} L ${x2} ${y1 + bev} L ${x2} ${y2 - bev} L ${x2 - bev} ${y2} L ${x1 + bev} ${y2} L ${x1} ${y2 - bev} L ${x1} ${y1 + bev} Z`;
+      page.drawSvgPath(outerPath, {
         borderColor: primary,
         borderWidth: 1.35,
       });
-      page.drawRectangle({
-        x: 22,
-        y: 22,
-        width: W - 44,
-        height: H - 44,
+      const ib = 13;
+      const ix1 = x1 + 4;
+      const iy1 = y1 + 4;
+      const ix2 = x2 - 4;
+      const iy2 = y2 - 4;
+      const innerPath = `M ${ix1 + ib} ${iy1} L ${ix2 - ib} ${iy1} L ${ix2} ${iy1 + ib} L ${ix2} ${iy2 - ib} L ${ix2 - ib} ${iy2} L ${ix1 + ib} ${iy2} L ${ix1} ${iy2 - ib} L ${ix1} ${iy1 + ib} Z`;
+      page.drawSvgPath(innerPath, {
         borderColor: secondary,
         borderWidth: 0.6,
       });
       break;
     }
-    case 'corner-bracket': {
+    case 'architect-frame': {
       page.drawRectangle({
-        x: 22,
-        y: 22,
-        width: W - 44,
-        height: H - 44,
+        x: ox + m + 3,
+        y: oy + m + 3,
+        width: W - (m + 3) * 2,
+        height: H - (m + 3) * 2,
         borderColor: secondary,
-        borderWidth: 0.5,
+        borderWidth: 0.65,
       });
-      const m = 16;
-      const len = 22;
-      const corners: Array<[number, number, number, number]> = [
-        [m, m, 1, 1],
-        [W - m, m, -1, 1],
-        [m, H - m, 1, -1],
-        [W - m, H - m, -1, -1],
-      ];
-      for (const [cx, cy, dx, dy] of corners) {
+      const len = 18;
+      for (const [cx, cy, dx, dy] of [
+        [ox + m, oy + m, 1, 1],
+        [ox + W - m, oy + m, -1, 1],
+        [ox + m, oy + H - m, 1, -1],
+        [ox + W - m, oy + H - m, -1, -1],
+      ]) {
         page.drawLine({
           start: { x: cx, y: cy },
           end: { x: cx + dx * len, y: cy },
-          thickness: 1.8,
+          thickness: 1.6,
           color: primary,
         });
         page.drawLine({
           start: { x: cx, y: cy },
           end: { x: cx, y: cy + dy * len },
-          thickness: 1.8,
+          thickness: 1.6,
           color: primary,
         });
       }
+      // Mid-edge architectural ticks
+      const midX = ox + W / 2;
+      const midY = oy + H / 2;
+      page.drawLine({
+        start: { x: midX - 18, y: oy + m },
+        end: { x: midX + 18, y: oy + m },
+        thickness: 1.6,
+        color: primary,
+      });
+      page.drawLine({
+        start: { x: midX - 18, y: oy + H - m },
+        end: { x: midX + 18, y: oy + H - m },
+        thickness: 1.6,
+        color: primary,
+      });
+      page.drawLine({
+        start: { x: ox + m, y: midY - 18 },
+        end: { x: ox + m, y: midY + 18 },
+        thickness: 1.6,
+        color: primary,
+      });
+      page.drawLine({
+        start: { x: ox + W - m, y: midY - 18 },
+        end: { x: ox + W - m, y: midY + 18 },
+        thickness: 1.6,
+        color: primary,
+      });
       break;
     }
-    case 'dashed-accent': {
+    case 'ribbon-polygon': {
       page.drawRectangle({
-        x: 18,
-        y: 18,
-        width: W - 36,
-        height: H - 36,
-        borderColor: secondary,
-        borderWidth: 0.65,
-      });
-      page.drawRectangle({
-        x: 22,
-        y: 22,
-        width: W - 44,
-        height: H - 44,
-        borderColor: primary,
-        borderWidth: 1.0,
-        borderDashArray: [6, 4],
-      });
-      break;
-    }
-    case 'inset-thin': {
-      const m = 21;
-      page.drawRectangle({
-        x: m,
-        y: m,
+        x: ox + m,
+        y: oy + m,
         width: W - m * 2,
         height: H - m * 2,
-        borderColor: primary,
-        borderWidth: 0.95,
-      });
-      const s = 4;
-      const pts = [
-        [m - s / 2, m - s / 2],
-        [W - m - s / 2, m - s / 2],
-        [m - s / 2, H - m - s / 2],
-        [W - m - s / 2, H - m - s / 2],
-      ];
-      for (const [px, py] of pts) {
-        page.drawRectangle({ x: px, y: py, width: s, height: s, color: secondary });
-      }
-      break;
-    }
-    case 'top-bottom-bar': {
-      page.drawLine({
-        start: { x: 20, y: H - 18 },
-        end: { x: W - 20, y: H - 18 },
-        thickness: 2.2,
-        color: primary,
-      });
-      page.drawLine({
-        start: { x: 20, y: 18 },
-        end: { x: W - 20, y: 18 },
-        thickness: 2.2,
-        color: primary,
-      });
-      page.drawLine({
-        start: { x: 22, y: 20 },
-        end: { x: 22, y: H - 20 },
-        thickness: 0.6,
-        color: secondary,
-      });
-      page.drawLine({
-        start: { x: W - 22, y: 20 },
-        end: { x: W - 22, y: H - 20 },
-        thickness: 0.6,
-        color: secondary,
-      });
-      break;
-    }
-    case 'stepped-corner': {
-      page.drawRectangle({
-        x: 18,
-        y: 18,
-        width: W - 36,
-        height: H - 36,
-        borderColor: primary,
-        borderWidth: 1.0,
-      });
-      const m = 23;
-      const len = 14;
-      const corners: Array<[number, number, number, number]> = [
-        [m, m, 1, 1],
-        [W - m, m, -1, 1],
-        [m, H - m, 1, -1],
-        [W - m, H - m, -1, -1],
-      ];
-      for (const [cx, cy, dx, dy] of corners) {
-        page.drawLine({
-          start: { x: cx, y: cy },
-          end: { x: cx + dx * len, y: cy },
-          thickness: 1.1,
-          color: secondary,
-        });
-        page.drawLine({
-          start: { x: cx, y: cy },
-          end: { x: cx, y: cy + dy * len },
-          thickness: 1.1,
-          color: secondary,
-        });
-      }
-      break;
-    }
-    case 'accent-spine': {
-      page.drawRectangle({
-        x: 22,
-        y: 20,
-        width: W - 42,
-        height: H - 40,
-        borderColor: secondary,
-        borderWidth: 0.7,
-      });
-      page.drawLine({
-        start: { x: 18, y: 20 },
-        end: { x: 18, y: H - 20 },
-        thickness: 2.8,
-        color: primary,
-      });
-      break;
-    }
-    case 'petal-mosaic': {
-      // Clean outer hairline frame
-      page.drawRectangle({
-        x: 20,
-        y: 20,
-        width: W - 40,
-        height: H - 40,
-        borderColor: secondary,
-        borderWidth: 0.65,
-      });
-      // Geometric petal clusters in top-right and bottom-left corners (never overlapping body or QR)
-      const coolGrey = rgb(0.82, 0.84, 0.86);
-      const drawPetalFan = (cx: number, cy: number, startAngle: number, endAngle: number) => {
-        const count = 7;
-        for (let i = 0; i < count; i++) {
-          const t = i / (count - 1);
-          const ang = startAngle + (endAngle - startAngle) * t;
-          const r = 24 + (i % 2) * 10;
-          const px = cx + Math.cos(ang) * (r * 0.55);
-          const py = cy + Math.sin(ang) * (r * 0.55);
-          const color = i % 3 === 0 ? primary : i % 2 === 0 ? secondary : coolGrey;
-          page.drawEllipse({
-            x: px,
-            y: py,
-            xScale: 10,
-            yScale: 4.2,
-            color,
-            opacity: i % 3 === 0 ? 0.24 : 0.2,
-          });
-        }
-      };
-      drawPetalFan(W - 22, H - 22, Math.PI, Math.PI * 1.5);
-      drawPetalFan(22, 22, 0, Math.PI * 0.5);
-      break;
-    }
-    case 'gradient-ribbon': {
-      // Soft architectural frame + concentric contour arcs & orbs in margins
-      page.drawRectangle({
-        x: 21,
-        y: 21,
-        width: W - 42,
-        height: H - 42,
         borderColor: secondary,
         borderWidth: 0.75,
       });
-      for (let i = 0; i < 4; i++) {
-        page.drawCircle({
-          x: 26,
-          y: H - 26,
-          size: 24 + i * 9,
-          borderColor: secondary,
-          borderWidth: 0.7,
-          borderOpacity: 0.24 - i * 0.04,
-        });
-        page.drawCircle({
-          x: W - 26,
-          y: 26,
-          size: 22 + i * 8,
-          borderColor: secondary,
-          borderWidth: 0.7,
-          borderOpacity: 0.22 - i * 0.04,
-        });
-      }
-      page.drawCircle({
-        x: W - 36,
-        y: H - 36,
-        size: 16,
-        color: secondary,
-        opacity: 0.16,
-      });
-      page.drawCircle({
-        x: 34,
-        y: 34,
-        size: 14,
+      // Top & bottom framed accent ribbons
+      page.drawLine({
+        start: { x: ox + m + 10, y: oy + H - m },
+        end: { x: ox + W - m - 10, y: oy + H - m },
+        thickness: 2.2,
         color: primary,
-        opacity: 0.1,
       });
+      page.drawLine({
+        start: { x: ox + m + 10, y: oy + m },
+        end: { x: ox + W - m - 10, y: oy + m },
+        thickness: 2.2,
+        color: primary,
+      });
+      for (const [cx, cy] of [
+        [ox + m + 4, oy + m + 4],
+        [ox + W - m - 4, oy + m + 4],
+        [ox + m + 4, oy + H - m - 4],
+        [ox + W - m - 4, oy + H - m - 4],
+      ]) {
+        drawDiamond(page, cx, cy, 4.2, primary);
+      }
       break;
     }
-    case 'abstract-organic': {
-      const coral = rgb(0.937, 0.243, 0.212);
-      const gold = rgb(0.969, 0.765, 0.145);
-      // Clean base frame
+    case 'mat-dashed-inner': {
       page.drawRectangle({
-        x: 20,
-        y: 20,
-        width: W - 40,
-        height: H - 40,
+        x: ox + m,
+        y: oy + m,
+        width: W - m * 2,
+        height: H - m * 2,
         borderColor: primary,
-        borderWidth: 0.8,
+        borderWidth: 1.35,
       });
-      // Hand-drawn style diagonal strokes at top-right and left edge
-      page.drawLine({
-        start: { x: W - 56, y: H - 16 },
-        end: { x: W - 16, y: H - 56 },
-        thickness: 1.3,
-        color: primary,
-        opacity: 0.55,
-      });
-      page.drawLine({
-        start: { x: W - 44, y: H - 16 },
-        end: { x: W - 16, y: H - 44 },
-        thickness: 0.9,
-        color: secondary,
-        opacity: 0.65,
-      });
-      page.drawLine({
-        start: { x: 16, y: H - 70 },
-        end: { x: 34, y: H - 98 },
-        thickness: 1.2,
-        color: primary,
-        opacity: 0.5,
-      });
-      // Small dotted accent in top-left margin
-      for (let d = 0; d < 6; d++) {
-        page.drawCircle({
-          x: 28 + d * 6,
-          y: H - 24,
-          size: 1.1,
-          color: primary,
-          opacity: 0.5,
-        });
-      }
-      // Subtle geometric corner accents in bottom-left (away from bottom-right QR seal)
-      page.drawSvgPath('M 20 20 L 58 20 L 20 58 Z', {
-        color: coral,
-        opacity: 0.22,
-      });
-      page.drawSvgPath('M 36 20 L 68 20 L 52 44 Z', {
-        color: gold,
-        opacity: 0.26,
-      });
-      page.drawSvgPath('M 20 38 L 42 20 L 20 68 Z', {
-        color: secondary,
-        opacity: 0.22,
+      page.drawRectangle({
+        x: ox + m + 5,
+        y: oy + m + 5,
+        width: W - (m + 5) * 2,
+        height: H - (m + 5) * 2,
+        borderColor: secondary,
+        borderWidth: 0.9,
+        borderDashArray: [6, 4],
       });
       break;
     }
   }
 
-  // Subtle header & footer accent rules safely outside the 54pt body margin
-  const topY = H - 26;
-  const botY = 26;
-  const xL = 38;
-  const xR = W - 38;
-  const midX = W / 2;
+  // Subtle header & footer accent rules safely inside the 26pt border and outside 54pt body margin
+  const topY = oy + H - m - 9;
+  const botY = oy + m + 9;
+  const xL = ox + m + 18;
+  const xR = ox + W - m - 18;
+  const midX = ox + W / 2;
 
   for (const y of [topY, botY]) {
     switch (headerFooterKind) {
@@ -669,30 +601,7 @@ function drawPageDecorations(page: PDFPage, style: PageStyle): void {
           thickness: 0.6,
           color: secondary,
         });
-        page.drawLine({
-          start: { x: midX - 3, y },
-          end: { x: midX, y: y + 2.5 },
-          thickness: 0.9,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: midX, y: y + 2.5 },
-          end: { x: midX + 3, y },
-          thickness: 0.9,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: midX + 3, y },
-          end: { x: midX, y: y - 2.5 },
-          thickness: 0.9,
-          color: primary,
-        });
-        page.drawLine({
-          start: { x: midX, y: y - 2.5 },
-          end: { x: midX - 3, y },
-          thickness: 0.9,
-          color: primary,
-        });
+        drawDiamond(page, midX, y, 2.8, primary);
         break;
       }
       case 'centered-tick': {
@@ -705,7 +614,7 @@ function drawPageDecorations(page: PDFPage, style: PageStyle): void {
         page.drawLine({
           start: { x: midX - 24, y },
           end: { x: midX + 24, y },
-          thickness: 1.5,
+          thickness: 1.4,
           color: primary,
         });
         break;
@@ -713,12 +622,12 @@ function drawPageDecorations(page: PDFPage, style: PageStyle): void {
       case 'split-bar': {
         page.drawLine({
           start: { x: xL, y },
-          end: { x: midX - 18, y },
+          end: { x: midX - 16, y },
           thickness: 0.7,
           color: primary,
         });
         page.drawLine({
-          start: { x: midX + 18, y },
+          start: { x: midX + 16, y },
           end: { x: xR, y },
           thickness: 0.7,
           color: primary,
@@ -817,15 +726,14 @@ async function embedQrPng(
 }
 
 function drawSubtleCornerQr(page: PDFPage, qrImg: PDFImage): void {
-  const { width: W } = page.getSize();
-  // Invisible QR: small size and ultra-low opacity embedded in the corner margin
-  const size = 10;
+  const { x: ox, y: oy, width: W } = page.getCropBox();
+  const size = 20;
   page.drawImage(qrImg, {
-    x: W - 46,
-    y: 28,
+    x: ox + W - 56,
+    y: oy + 38,
     width: size,
     height: size,
-    opacity: 0.08,
+    opacity: 0.2,
   });
 }
 
@@ -836,15 +744,14 @@ function drawFinalPageSealQr(
   style: PageStyle,
   font: PDFFont,
 ): void {
-  const { width: W } = page.getSize();
-  const sealW = 54;
-  const sealH = logoImg ? (logoImg.height / logoImg.width) * sealW : 54;
-  const sealX = W - 86;
-  const sealY = 44;
+  const { x: ox, y: oy, width: W } = page.getCropBox();
+  const sealW = 52;
+  const sealH = logoImg ? (logoImg.height / logoImg.width) * sealW : 52;
+  const sealX = ox + W - 92;
+  const sealY = oy + 52;
   const centerX = sealX + sealW / 2;
   const centerY = sealY + sealH / 2;
 
-  // Schwartz logo placed inside the seal area - the logo itself acts as the QR code marker
   if (logoImg) {
     page.drawImage(logoImg, {
       x: sealX,
@@ -867,7 +774,6 @@ function drawFinalPageSealQr(
     borderColor: style.primary,
     borderWidth: 0.65,
   });
-  // The QR code is embedded within the logo area - subtle but scannable
   page.drawImage(qrImg, {
     x: centerX - qrSize / 2,
     y: centerY - qrSize / 2,
@@ -875,13 +781,34 @@ function drawFinalPageSealQr(
     height: qrSize,
   });
 
-  // "Scan me" text below the logo seal
+  // Small upward vector arrow + "Scan me" directly below the seal (safely above 26pt border)
+  const arrowTipY = sealY - 2.5;
+  const arrowBaseY = sealY - 7.5;
+  page.drawLine({
+    start: { x: centerX, y: arrowBaseY },
+    end: { x: centerX, y: arrowTipY },
+    thickness: 0.85,
+    color: style.primary,
+  });
+  page.drawLine({
+    start: { x: centerX - 2.5, y: arrowTipY - 2.5 },
+    end: { x: centerX, y: arrowTipY },
+    thickness: 0.85,
+    color: style.primary,
+  });
+  page.drawLine({
+    start: { x: centerX + 2.5, y: arrowTipY - 2.5 },
+    end: { x: centerX, y: arrowTipY },
+    thickness: 0.85,
+    color: style.primary,
+  });
+
   const label = 'Scan me';
-  const labelSize = 5.5;
+  const labelSize = 6.5;
   const labelW = font.widthOfTextAtSize(label, labelSize);
   page.drawText(label, {
     x: centerX - labelW / 2,
-    y: sealY - 15,
+    y: arrowBaseY - 7,
     size: labelSize,
     font,
     color: style.primary,
@@ -914,10 +841,10 @@ export async function generatePersonalizedPdf(
   }
   const sourceDoc = await PDFDocument.load(await response.arrayBuffer());
   const { width: W, height: H } = sourceDoc.getPage(0).getSize();
-  const innerW = W - 108;
+  const innerW = W - 116;
   const page = pdf.addPage([W, H]);
 
-  // Apply subtle page tint first on the cover page
+  // Apply matching inside shade on Page 1
   drawPageTint(page, style);
 
   const navy = rgb(0.086, 0.227, 0.42); // #163A6B
@@ -945,7 +872,7 @@ export async function generatePersonalizedPdf(
   };
 
   // 1. University logo (also reused in the final-page QR seal)
-  let cursorY = H - 54;
+  let cursorY = H - 56;
   let logoImg: PDFImage | null = null;
   try {
     const logoBytes = await fetch(assetUrl('shuats_logo.png')).then((r) => {
@@ -991,10 +918,10 @@ export async function generatePersonalizedPdf(
   cursorY = drawCentered(student.date, cursorY, 12.5, bold, slate, innerW, 8);
 
   // 7. Submitted by / Submitted to box anchored cleanly toward the bottom without overflowing
-  const boxX = 54;
-  const boxW = W - 108;
+  const boxX = 58;
+  const boxW = W - 116;
   const boxH = 98;
-  const boxY = Math.max(58, Math.min(cursorY - boxH - 28, 128));
+  const boxY = Math.max(64, Math.min(cursorY - boxH - 28, 132));
 
   page.drawRectangle({
     x: boxX,
@@ -1059,24 +986,24 @@ export async function generatePersonalizedPdf(
     color: slate,
   });
 
-  // Apply chosen page style (borders + header/footer accent rules) to Page 1
+  // Apply chosen page style (CropBox-safe border + header/footer accent rules) to Page 1
   drawPageDecorations(page, style);
 
   // 8. Append the untouched body pages, replacing the original cover page,
-  // and apply the same page style decorations across all body pages.
+  // and apply the same matching inside shade + border decorations across all body pages.
   const totalPages = sourceDoc.getPageCount();
   const bodyIndices = Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => i + 1);
   if (bodyIndices.length > 0) {
     const copied = await pdf.copyPages(sourceDoc, bodyIndices);
     for (const p of copied) {
+      drawPageTint(p, style);
       drawPageDecorations(p, style);
       pdf.addPage(p);
     }
   }
 
   // 9. Embed scannable QR codes: subtle disguised QR on non-final pages,
-  // and high-contrast SHUATS logo + QR seal with upward arrow & "Scan me" on the final page only.
-  // QR codes are embedded subtly - not visible on close inspection but scannable when mobile scans the page.
+  // and high-contrast SHUATS logo + QR seal with upward arrow & "Scan me" on the final page.
   const qrUrl = buildCompactQrUrl(assignment.id, name, pid, degreeText, student.date);
   const [subtleQrImg, sealQrImg] = await Promise.all([
     embedQrPng(pdf, qrUrl, '#475569', '#ffffff', 0),
@@ -1085,12 +1012,9 @@ export async function generatePersonalizedPdf(
   const allPages = pdf.getPages();
   allPages.forEach((p, idx) => {
     if (idx === allPages.length - 1) {
-      // Final page: show the Schwartz logo + QR seal with upward arrow & "Scan me"
       drawFinalPageSealQr(p, sealQrImg, logoImg, style, bold);
     } else {
-      // Non-final pages: subtle invisible QR in the logo/header area only
       drawSubtleCornerQr(p, subtleQrImg);
-      // Do NOT add "Scan me" text on every page - only on the final page
     }
   });
 

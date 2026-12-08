@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type PointerEvent } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -75,6 +75,15 @@ function fileStem(name: string): string {
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return cleaned || 'Student';
+}
+
+function handleSnakePointerMove(event: PointerEvent<HTMLElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const x = ((event.clientX - rect.left) / rect.width) * 100;
+  const y = ((event.clientY - rect.top) / rect.height) * 100;
+  event.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+  event.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
 }
 
 export default function App() {
@@ -478,7 +487,8 @@ export default function App() {
               </p>
               <button
                 type="button"
-                className="btn btn-primary btn-lg"
+                className="btn btn-primary btn-lg snake-surface"
+                onPointerMove={handleSnakePointerMove}
                 onClick={() => setStep('select')}
               >
                 Choose Assignments <ArrowRight size={18} />
@@ -520,7 +530,8 @@ export default function App() {
                     >
                       <button
                         type="button"
-                        className="course-accordion-head"
+                        className="course-accordion-head snake-surface"
+                        onPointerMove={handleSnakePointerMove}
                         onClick={() => toggleCourse(key)}
                         aria-expanded={isOpen}
                       >
@@ -557,7 +568,8 @@ export default function App() {
                                   <button
                                     type="button"
                                     key={item.id}
-                                    className={`topic-card ${isSelected ? 'topic-card-selected' : ''}`}
+                                    className={`topic-card snake-surface ${isSelected ? 'topic-card-selected' : ''}`}
+                                    onPointerMove={handleSnakePointerMove}
                                     onClick={() => toggleAssignment(item.id)}
                                     aria-pressed={isSelected}
                                   >
@@ -591,7 +603,8 @@ export default function App() {
                   </span>
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary snake-surface"
+                    onPointerMove={handleSnakePointerMove}
                     onClick={() => setStep('details')}
                   >
                     Proceed <ArrowRight size={17} />
@@ -637,7 +650,12 @@ export default function App() {
                   ) : (
                     <div className="selected-hscroll" role="list">
                       {selectedAssignments.map((item) => (
-                        <div key={item.id} className="selected-hchip" role="listitem">
+                        <div
+                          key={item.id}
+                          className="selected-hchip snake-surface"
+                          role="listitem"
+                          onPointerMove={handleSnakePointerMove}
+                        >
                           <div className="selected-hchip-text">
                             <span className="selected-item-code">{COURSES[item.course].code}</span>
                             <span className="selected-item-title">{item.shortTitle}</span>
@@ -666,8 +684,9 @@ export default function App() {
                           <button
                             key={opt.key}
                             type="button"
-                            className={`seg-btn ${active ? 'active' : ''}`}
+                            className={`seg-btn snake-surface ${active ? 'active' : ''}`}
                             aria-pressed={active}
+                            onPointerMove={handleSnakePointerMove}
                             onClick={() => {
                               setDegree(opt.fullLabel);
                               clearOutputs();
@@ -769,7 +788,8 @@ export default function App() {
 
                   <button
                     type="submit"
-                    className="btn btn-primary btn-block"
+                    className="btn btn-primary btn-block snake-surface"
+                    onPointerMove={handleSnakePointerMove}
                     disabled={!ready || busy !== null}
                   >
                     {busy === 'email' ? (
@@ -808,7 +828,10 @@ export default function App() {
               </div>
 
               <div className="portal-grid">
-                <article className="panel portal-card">
+                <article
+                  className="panel portal-card snake-surface"
+                  onPointerMove={handleSnakePointerMove}
+                >
                   <div className="portal-top">
                     <img className="project-logo" src="./seva-gis-logo.png" alt="Seva GIS logo" />
                     <span className="tag">EARTH OBSERVATION</span>
@@ -830,7 +853,10 @@ export default function App() {
                   </div>
                 </article>
 
-                <article className="panel portal-card">
+                <article
+                  className="panel portal-card snake-surface"
+                  onPointerMove={handleSnakePointerMove}
+                >
                   <div className="portal-top">
                     <img
                       className="project-logo"
@@ -860,7 +886,8 @@ export default function App() {
               <div className="thanks-again">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary snake-surface"
+                  onPointerMove={handleSnakePointerMove}
                   onClick={() => {
                     setSelectedIds([]);
                     setEmailResult(null);
