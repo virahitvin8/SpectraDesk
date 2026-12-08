@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Download,
+  Github,
   GraduationCap,
   Layers3,
   Loader2,
@@ -877,6 +878,16 @@ export default function App() {
           <p className="footer-note">
             SpectraDesk · Built for M.Sc. &amp; M.Tech. Remote Sensing &amp; GIS students.
           </p>
+          <a
+            className="footer-github-link"
+            href="https://github.com/virahitvin8/SpectraDesk"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="SpectraDesk on GitHub"
+          >
+            <Github size={16} />
+            <span>GitHub</span>
+          </a>
         </footer>
       </div>
     </div>

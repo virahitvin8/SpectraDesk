@@ -1565,10 +1565,35 @@ body {
 
 .site-footer {
   margin-top: 46px;
-  padding: 28px 0 34px;
+  padding: 24px 0 34px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.footer-github-link:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .footer-brand {

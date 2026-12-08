@@ -898,8 +898,8 @@ function drawFinalPageSealQr(
     color: style.primary,
   });
 
-  // "Scan me" text with upward pointing symbol
-  const label = '▲ Scan me';
+  // "Scan me" text below the upward vector arrow (WinAnsi-safe)
+  const label = 'Scan me';
   const labelSize = 5.5;
   const labelW = font.widthOfTextAtSize(label, labelSize);
   page.drawText(label, {
