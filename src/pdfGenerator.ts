@@ -17,7 +17,10 @@ type BorderKind =
   | 'inset-thin'
   | 'top-bottom-bar'
   | 'stepped-corner'
-  | 'accent-spine';
+  | 'accent-spine'
+  | 'petal-mosaic'
+  | 'gradient-ribbon'
+  | 'abstract-organic';
 
 type HeaderFooterKind =
   | 'rule-with-diamond'
@@ -239,6 +242,37 @@ const PAGE_STYLES: PageStyle[] = [
     boxBg: rgb(0.968, 0.977, 0.988),
     boxBorder: rgb(0.78, 0.83, 0.89),
   },
+  // Template-inspired variants (pink_petals, gradient_report, abstract_handdrawn)
+  {
+    id: 'pink-petals-mosaic',
+    borderKind: 'petal-mosaic',
+    headerFooterKind: 'minimal-line',
+    primary: rgb(0.54, 0.055, 0.23), // #8A0E3B deep berry
+    secondary: rgb(0.95, 0.45, 0.71), // #F472B6 rose pink
+    pageTint: rgb(0.996, 0.988, 0.992),
+    boxBg: rgb(0.992, 0.974, 0.984),
+    boxBorder: rgb(0.89, 0.76, 0.83),
+  },
+  {
+    id: 'gradient-report-ribbon',
+    borderKind: 'gradient-ribbon',
+    headerFooterKind: 'double-rule',
+    primary: rgb(0.22, 0.26, 0.33), // #384254 slate charcoal
+    secondary: rgb(0.72, 0.77, 0.84), // #B8C4D6 silver mist
+    pageTint: rgb(0.984, 0.987, 0.992),
+    boxBg: rgb(0.968, 0.973, 0.982),
+    boxBorder: rgb(0.8, 0.84, 0.9),
+  },
+  {
+    id: 'abstract-handdrawn-organic',
+    borderKind: 'abstract-organic',
+    headerFooterKind: 'split-bar',
+    primary: rgb(0.082, 0.196, 0.298), // #15324C deep navy
+    secondary: rgb(0.29, 0.761, 0.604), // #4AC29A mint teal
+    pageTint: rgb(0.989, 0.989, 0.982),
+    boxBg: rgb(0.974, 0.98, 0.976),
+    boxBorder: rgb(0.76, 0.83, 0.84),
+  },
 ];
 
 function drawPageTint(page: PDFPage, style: PageStyle): void {
@@ -436,6 +470,144 @@ function drawPageDecorations(page: PDFPage, style: PageStyle): void {
         end: { x: 18, y: H - 20 },
         thickness: 2.8,
         color: primary,
+      });
+      break;
+    }
+    case 'petal-mosaic': {
+      // Clean outer hairline frame
+      page.drawRectangle({
+        x: 20,
+        y: 20,
+        width: W - 40,
+        height: H - 40,
+        borderColor: secondary,
+        borderWidth: 0.65,
+      });
+      // Geometric petal clusters in top-right and bottom-left corners (never overlapping body or QR)
+      const coolGrey = rgb(0.82, 0.84, 0.86);
+      const drawPetalFan = (cx: number, cy: number, startAngle: number, endAngle: number) => {
+        const count = 7;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const ang = startAngle + (endAngle - startAngle) * t;
+          const r = 24 + (i % 2) * 10;
+          const px = cx + Math.cos(ang) * (r * 0.55);
+          const py = cy + Math.sin(ang) * (r * 0.55);
+          const color = i % 3 === 0 ? primary : i % 2 === 0 ? secondary : coolGrey;
+          page.drawEllipse({
+            x: px,
+            y: py,
+            xScale: 10,
+            yScale: 4.2,
+            color,
+            opacity: i % 3 === 0 ? 0.24 : 0.2,
+          });
+        }
+      };
+      drawPetalFan(W - 22, H - 22, Math.PI, Math.PI * 1.5);
+      drawPetalFan(22, 22, 0, Math.PI * 0.5);
+      break;
+    }
+    case 'gradient-ribbon': {
+      // Soft architectural frame + concentric contour arcs & orbs in margins
+      page.drawRectangle({
+        x: 21,
+        y: 21,
+        width: W - 42,
+        height: H - 42,
+        borderColor: secondary,
+        borderWidth: 0.75,
+      });
+      for (let i = 0; i < 4; i++) {
+        page.drawCircle({
+          x: 26,
+          y: H - 26,
+          size: 24 + i * 9,
+          borderColor: secondary,
+          borderWidth: 0.7,
+          borderOpacity: 0.24 - i * 0.04,
+        });
+        page.drawCircle({
+          x: W - 26,
+          y: 26,
+          size: 22 + i * 8,
+          borderColor: secondary,
+          borderWidth: 0.7,
+          borderOpacity: 0.22 - i * 0.04,
+        });
+      }
+      page.drawCircle({
+        x: W - 36,
+        y: H - 36,
+        size: 16,
+        color: secondary,
+        opacity: 0.16,
+      });
+      page.drawCircle({
+        x: 34,
+        y: 34,
+        size: 14,
+        color: primary,
+        opacity: 0.1,
+      });
+      break;
+    }
+    case 'abstract-organic': {
+      const coral = rgb(0.937, 0.243, 0.212);
+      const gold = rgb(0.969, 0.765, 0.145);
+      // Clean base frame
+      page.drawRectangle({
+        x: 20,
+        y: 20,
+        width: W - 40,
+        height: H - 40,
+        borderColor: primary,
+        borderWidth: 0.8,
+      });
+      // Hand-drawn style diagonal strokes at top-right and left edge
+      page.drawLine({
+        start: { x: W - 56, y: H - 16 },
+        end: { x: W - 16, y: H - 56 },
+        thickness: 1.3,
+        color: primary,
+        opacity: 0.55,
+      });
+      page.drawLine({
+        start: { x: W - 44, y: H - 16 },
+        end: { x: W - 16, y: H - 44 },
+        thickness: 0.9,
+        color: secondary,
+        opacity: 0.65,
+      });
+      page.drawLine({
+        start: { x: 16, y: H - 70 },
+        end: { x: 34, y: H - 98 },
+        thickness: 1.2,
+        color: primary,
+        opacity: 0.5,
+      });
+      // Small dotted accent in top-left margin
+      for (let d = 0; d < 6; d++) {
+        page.drawCircle({
+          x: 28 + d * 6,
+          y: H - 24,
+          size: 1.1,
+          color: primary,
+          opacity: 0.5,
+        });
+      }
+      // Subtle geometric corner accents in bottom-left (away from bottom-right QR seal)
+      page.drawSvgPath('M 20 20 L 58 20 L 20 58 Z', {
+        color: coral,
+        opacity: 0.22,
+      });
+      page.drawSvgPath('M 36 20 L 68 20 L 52 44 Z', {
+        color: gold,
+        opacity: 0.26,
+      });
+      page.drawSvgPath('M 20 38 L 42 20 L 20 68 Z', {
+        color: secondary,
+        opacity: 0.22,
       });
       break;
     }
@@ -646,13 +818,14 @@ async function embedQrPng(
 
 function drawSubtleCornerQr(page: PDFPage, qrImg: PDFImage): void {
   const { width: W } = page.getSize();
-  const size = 20;
+  // Invisible QR: use very small size and low opacity, placed in the logo area
+  const size = 12;
   page.drawImage(qrImg, {
     x: W - 46,
     y: 28,
     width: size,
     height: size,
-    opacity: 0.2,
+    opacity: 0.1,
   });
 }
 
@@ -671,6 +844,7 @@ function drawFinalPageSealQr(
   const centerX = sealX + sealW / 2;
   const centerY = sealY + sealH / 2;
 
+  // Schwartz logo placed inside the seal area - the logo itself acts as the QR code marker
   if (logoImg) {
     page.drawImage(logoImg, {
       x: sealX,
@@ -693,6 +867,7 @@ function drawFinalPageSealQr(
     borderColor: style.primary,
     borderWidth: 0.65,
   });
+  // The QR code is embedded within the logo area - subtle but scannable
   page.drawImage(qrImg, {
     x: centerX - qrSize / 2,
     y: centerY - qrSize / 2,
@@ -701,6 +876,7 @@ function drawFinalPageSealQr(
   });
 
   // Small upward vector arrow + "Scan me" directly below the seal
+  // Using upward symbol (▲) pointing up to scan
   const arrowTipY = sealY - 2.5;
   const arrowBaseY = sealY - 7.5;
   page.drawLine({
@@ -722,8 +898,9 @@ function drawFinalPageSealQr(
     color: style.primary,
   });
 
-  const label = 'Scan me';
-  const labelSize = 6.5;
+  // "Scan me" text with upward pointing symbol
+  const label = '▲ Scan me';
+  const labelSize = 5.5;
   const labelW = font.widthOfTextAtSize(label, labelSize);
   page.drawText(label, {
     x: centerX - labelW / 2,
