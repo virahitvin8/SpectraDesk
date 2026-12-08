@@ -11,12 +11,12 @@ export const DEGREE_OPTIONS: DegreeOption[] = [
   {
     key: 'M.Sc.',
     shortLabel: 'M.Sc.',
-    fullLabel: 'M.Sc. Remote Sensing and GIS (Second Year, Third Semester)',
+    fullLabel: 'M.Sc. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
   },
   {
     key: 'M.Tech.',
     shortLabel: 'M.Tech.',
-    fullLabel: 'M.Tech. Remote Sensing and GIS (Second Year, Third Semester)',
+    fullLabel: 'M.Tech. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
   },
 ];
 
@@ -48,7 +48,7 @@ export const UNIVERSITY = {
   name: 'Sam Higginbottom University of Agriculture, Technology and Sciences (SHUATS)',
   address: 'Prayagraj - 211007, Uttar Pradesh, India',
   centre: 'Centre for Geospatial Technologies',
-  degree: 'M.Sc. Remote Sensing and GIS (Second Year, Third Semester)',
+  degree: 'M.Sc. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
 };
 
 export const COURSES: Record<CourseKey, CourseInfo> = {

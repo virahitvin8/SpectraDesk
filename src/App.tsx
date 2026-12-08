@@ -725,7 +725,9 @@ export default function App() {
 
                 <form onSubmit={onSubmit} className="form-fields">
                   <div className="field">
-                    <span>Degree programme</span>
+                    <span>
+                      Degree programme <small>(2nd Year, IIIrd Sem)</small>
+                    </span>
                     <div className="segmented" role="group" aria-label="Degree programme">
                       {DEGREE_OPTIONS.map((opt) => {
                         const active = degree === opt.fullLabel;
