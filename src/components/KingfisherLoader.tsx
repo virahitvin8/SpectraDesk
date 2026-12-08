@@ -6,6 +6,121 @@ interface KingfisherLoaderProps {
   recipientEmail: string;
 }
 
+interface BirdParticle {
+  startX: number;
+  startY: number;
+  birdX: number;
+  birdY: number;
+  burstX: number;
+  burstY: number;
+  tickX: number;
+  tickY: number;
+  size: number;
+  color: string;
+  tickColor: string;
+  delay: number;
+}
+
+function easeOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - c, 3);
+}
+
+function easeInOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function drawKingfisherVector(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  alpha: number,
+  bobY = 0,
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy + bobY);
+  ctx.scale(scale, scale);
+
+  // Tail feathers pointing down-left
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.moveTo(-12, 10);
+  ctx.lineTo(-34, 34);
+  ctx.lineTo(-24, 38);
+  ctx.lineTo(-4, 16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Body (rufous-orange breast + turquoise back)
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.ellipse(2, 4, 17, 22, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Wing & back crest (kingfisher electric cyan-blue)
+  ctx.fillStyle = '#0ea5e9';
+  ctx.beginPath();
+  ctx.ellipse(-6, 1, 12, 19, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle wing highlight
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.ellipse(-8, -2, 7, 13, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.arc(8, -20, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  // White cheek patch
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.ellipse(12, -16, 6, 4.5, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eye
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(13, -21, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(13.6, -21.6, 0.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Long pointed beak
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.moveTo(18, -22);
+  ctx.lineTo(42, -18);
+  ctx.lineTo(18, -15);
+  ctx.closePath();
+  ctx.fill();
+
+  // Feet gripping branch / tick mark
+  ctx.strokeStyle = '#ea580c';
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(2, 23);
+  ctx.lineTo(0, 30);
+  ctx.moveTo(9, 22);
+  ctx.lineTo(8, 29);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 export const KingfisherLoader: React.FC<KingfisherLoaderProps> = ({
   visible,
   formatLabel,
@@ -21,453 +136,255 @@ export const KingfisherLoader: React.FC<KingfisherLoaderProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Set up canvas size
-    const resize = () => {
-      const rect = canvas.parentElement?.getBoundingClientRect() ?? { width: 400, height: 400 };
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-    };
-    resize();
-    window.addEventListener('resize', resize);
+    const W = 380;
+    const H = 320;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
 
-    // Particle class for the animation
-    class Particle {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      size: number;
-      color: string;
-      targetX: number;
-      targetY: number;
-      phase: 'entering' | 'forming' | 'dispersing' | 'idle';
-      life: number;
-      maxLife: number;
-      delay: number;
+    const cx = W / 2;
+    const branchY = H * 0.62;
+    const birdPerchX = cx - 4;
+    const birdPerchY = branchY - 28;
 
-      constructor(x: number, y: number, targetX: number, targetY: number, color: string, delay: number) {
-        this.x = x;
-        this.y = y;
-        this.targetX = targetX;
-        this.targetY = targetY;
-        this.color = color;
-        this.delay = delay;
-        this.size = Math.random() * 2 + 1;
-        this.vx = 0;
-        this.vy = 0;
-        this.phase = 'entering';
-        this.life = 0;
-        this.maxLife = 1000;
+    // Tick mark geometry (centered)
+    const tickP1 = { x: cx - 34, y: H * 0.53 };
+    const tickP2 = { x: cx - 8, y: H * 0.62 };
+    const tickP3 = { x: cx + 44, y: H * 0.42 };
+    // Mini kingfisher sits right on the upper-right arm of the tick mark!
+    const tickPerchX = cx + 24;
+    const tickPerchY = H * 0.50 - 26;
+
+    const particles: BirdParticle[] = [];
+    const count = 160;
+
+    for (let i = 0; i < count; i++) {
+      // Fixed entry position around the canvas edge
+      const enterAngle = (i / count) * Math.PI * 2 + (i % 5) * 0.13;
+      const startX = cx + Math.cos(enterAngle) * 230;
+      const startY = H / 2 + Math.sin(enterAngle) * 200;
+
+      // Target position on the kingfisher silhouette perched on the branch
+      const tNorm = i / count;
+      let bx = birdPerchX;
+      let by = birdPerchY;
+      let color = '#0ea5e9';
+      if (tNorm < 0.22) {
+        // Head & beak
+        const a = (tNorm / 0.22) * Math.PI * 2;
+        bx = birdPerchX + 8 + Math.cos(a) * 11;
+        by = birdPerchY - 20 + Math.sin(a) * 11;
+        color = i % 4 === 0 ? '#f8fafc' : '#0284c7';
+      } else if (tNorm < 0.56) {
+        // Rufous breast
+        const a = ((tNorm - 0.22) / 0.34) * Math.PI * 2;
+        const r = 6 + (i % 5) * 2.5;
+        bx = birdPerchX + 2 + Math.cos(a) * r;
+        by = birdPerchY + 4 + Math.sin(a) * (r * 1.2);
+        color = '#f97316';
+      } else if (tNorm < 0.85) {
+        // Turquoise wing
+        const a = ((tNorm - 0.56) / 0.29) * Math.PI * 2;
+        const r = 5 + (i % 4) * 3;
+        bx = birdPerchX - 7 + Math.cos(a) * r;
+        by = birdPerchY + 1 + Math.sin(a) * (r * 1.3);
+        color = '#38bdf8';
+      } else {
+        // Tail feathers
+        const s = (tNorm - 0.85) / 0.15;
+        bx = birdPerchX - 12 - s * 20;
+        by = birdPerchY + 10 + s * 22;
+        color = '#0284c7';
       }
 
-      update(deltaTime: number, width: number, height: number, progress: number) {
-        this.life += deltaTime;
+      // Dispersion burst target
+      const burstAngle = enterAngle + 0.7;
+      const burstDist = 70 + (i % 7) * 14;
+      const burstX = cx + Math.cos(burstAngle) * burstDist;
+      const burstY = H * 0.52 + Math.sin(burstAngle) * burstDist;
 
-        if (this.life < this.delay) return;
-
-        const easedProgress = this.easeInOutCubic(Math.min(1, progress));
-
-        if (this.phase === 'entering') {
-          // Enter from edges with organic motion
-          const angle = Math.random() * Math.PI * 2;
-          const distance = Math.max(width, height);
-          const startX = this.targetX + Math.cos(angle) * distance;
-          const startY = this.targetY + Math.sin(angle) * distance;
-
-          this.x = this.lerp(startX, this.targetX, easedProgress);
-          this.y = this.lerp(startY, this.targetY, easedProgress);
-
-          if (progress > 0.5) this.phase = 'forming';
-        } else if (this.phase === 'forming') {
-          // Subtle organic drift while forming
-          this.x += (Math.random() - 0.5) * 0.5;
-          this.y += (Math.random() - 0.5) * 0.5;
-          this.x = this.clamp(this.x, this.targetX - 5, this.targetX + 5);
-          this.y = this.clamp(this.y, this.targetY - 5, this.targetY + 5);
-
-          if (progress > 0.85) this.phase = 'dispersing';
-        } else if (this.phase === 'dispersing') {
-          // Disperse outward
-          const angle = Math.atan2(this.y - height / 2, this.x - width / 2);
-          const force = 2 + easedProgress * 8;
-          this.vx += Math.cos(angle) * force * 0.02;
-          this.vy += Math.sin(angle) * force * 0.02;
-          this.x += this.vx;
-          this.y += this.vy;
-
-          // Fade out
-          this.size = this.lerp(2, 0, (progress - 0.85) / 0.15);
-        }
+      // Target position along the emerald Tick Mark (✓)
+      let tx: number;
+      let ty: number;
+      if (i < count * 0.35) {
+        const u = i / (count * 0.35);
+        tx = lerp(tickP1.x, tickP2.x, u);
+        ty = lerp(tickP1.y, tickP2.y, u);
+      } else {
+        const u = (i - count * 0.35) / (count * 0.65);
+        tx = lerp(tickP2.x, tickP3.x, u);
+        ty = lerp(tickP2.y, tickP3.y, u);
       }
 
-      draw(ctx: CanvasRenderingContext2D) {
-        if (this.life < this.delay || this.size <= 0) return;
-        const alpha = Math.min(1, this.life / this.delay) * (this.phase === 'dispersing' ? (1 - (this.life - 850) / 150) : 1);
-        ctx.globalAlpha = Math.max(0, alpha);
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, Math.max(0.5, this.size), 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      private lerp(a: number, b: number, t: number): number {
-        return a + (b - a) * t;
-      }
-
-      private clamp(v: number, min: number, max: number): number {
-        return Math.max(min, Math.min(max, v));
-      }
-
-      private easeInOutCubic(t: number): number {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      }
+      particles.push({
+        startX,
+        startY,
+        birdX: bx,
+        birdY: by,
+        burstX,
+        burstY,
+        tickX: tx + ((i % 3) - 1) * 1.6,
+        tickY: ty + (((i + 1) % 3) - 1) * 1.6,
+        size: 1.6 + (i % 3) * 0.6,
+        color,
+        tickColor: i % 3 === 0 ? '#34d399' : '#10b981',
+        delay: (i % 12) * 0.015,
+      });
     }
 
-    // Text particle for "Loading" text
-    class TextParticle {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      size: number;
-      color: string;
-      char: string;
-      originalX: number;
-      originalY: number;
-      phase: 'forming' | 'dispersing';
-
-      constructor(x: number, y: number, char: string, color: string) {
-        this.originalX = x;
-        this.originalY = y;
-        this.x = x;
-        this.y = y;
-        this.char = char;
-        this.color = color;
-        this.size = 12;
-        this.vx = 0;
-        this.vy = 0;
-        this.phase = 'forming';
-      }
-
-      update(progress: number, width: number, height: number) {
-        if (this.phase === 'forming') {
-          // Gentle float while forming
-          this.x = this.originalX + Math.sin(progress * 4 + this.originalX * 0.01) * 3;
-          this.y = this.originalY + Math.cos(progress * 3 + this.originalY * 0.01) * 2;
-
-          if (progress > 0.8) this.phase = 'dispersing';
-        } else {
-          // Explode outward
-          const angle = Math.atan2(this.y - height / 2, this.x - width / 2);
-          const force = 15;
-          this.vx += Math.cos(angle) * force * 0.03;
-          this.vy += Math.sin(angle) * force * 0.03;
-          this.vy += 0.2; // gravity
-          this.x += this.vx;
-          this.y += this.vy;
-          this.size = Math.max(0, this.size - 0.15);
-        }
-      }
-
-      draw(ctx: CanvasRenderingContext2D) {
-        if (this.size <= 0) return;
-        ctx.font = `${this.size}px 'Space Grotesk', sans-serif`;
-        ctx.fillStyle = this.color;
-        ctx.fillText(this.char, this.x, this.y);
-      }
-    }
-
-    // Generate particles from a "scene" - we'll create the Kingfisher silhouette programmatically
-    const particles: Particle[] = [];
-    const textParticles: TextParticle[] = [];
-    const width = canvas.width / window.devicePixelRatio;
-    const height = canvas.height / window.devicePixelRatio;
-    const centerX = width / 2;
-    const centerY = height / 2;
-
-    // Color palette for the sunset/kingfisher scene
-    const sunsetColors = [
-      '#FF6B35', // Deep orange
-      '#F7931E', // Golden orange
-      '#FFD23F', // Bright yellow
-      '#FF4757', // Coral red
-      '#C44569', // Dusty rose
-      '#2C2C54', // Deep twilight blue
-      '#009432', // Kingfisher green
-      '#0652DD', // Kingfisher blue
-      '#FFFFFF', // White highlights
-    ];
-
-    const kingfisherColors = [
-      '#0652DD', // Bright kingfisher blue
-      '#00D2FF', // Cyan accent
-      '#009432', // Emerald green
-      '#FFFFFF', // White throat
-      '#FF6B35', // Orange chest
-    ];
-
-    // Create the Kingfisher silhouette points programmatically
-    function createKingfisherSilhouette(cx: number, cy: number, scale: number): {x: number, y: number, color: string}[] {
-      const points: {x: number, y: number, color: string}[] = [];
-
-      // Body (oval-ish)
-      for (let i = 0; i < 80; i++) {
-        const angle = (i / 80) * Math.PI * 2;
-        const rx = 35 * scale * (0.7 + Math.sin(angle * 2) * 0.15);
-        const ry = 20 * scale * (0.8 + Math.cos(angle) * 0.2);
-        points.push({
-          x: cx + Math.cos(angle) * rx + (Math.random() - 0.5) * 2,
-          y: cy + Math.sin(angle) * ry + (Math.random() - 0.5) * 2,
-          color: kingfisherColors[Math.floor(Math.random() * kingfisherColors.length)]
-        });
-      }
-
-      // Head
-      for (let i = 0; i < 40; i++) {
-        const angle = (i / 40) * Math.PI * 2;
-        const r = 15 * scale;
-        points.push({
-          x: cx + 45 * scale + Math.cos(angle) * r + (Math.random() - 0.5) * 2,
-          y: cy - 8 * scale + Math.sin(angle) * r * 0.8 + (Math.random() - 0.5) * 2,
-          color: kingfisherColors[Math.floor(Math.random() * kingfisherColors.length)]
-        });
-      }
-
-      // Beak (long and pointed)
-      for (let i = 0; i < 25; i++) {
-        const t = i / 25;
-        points.push({
-          x: cx + 60 * scale + t * 25 * scale + (Math.random() - 0.5),
-          y: cy - 10 * scale + (Math.random() - 0.5) * 3 - t * 3,
-          color: '#1a1a2e'
-        });
-      }
-
-      // Wing
-      for (let i = 0; i < 60; i++) {
-        const t = i / 60;
-        const wingX = cx + 5 * scale + Math.sin(t * Math.PI) * 25 * scale;
-        const wingY = cy - 5 * scale + Math.cos(t * Math.PI) * 15 * scale - t * 20 * scale;
-        points.push({
-          x: wingX + (Math.random() - 0.5) * 3,
-          y: wingY + (Math.random() - 0.5) * 3,
-          color: kingfisherColors[Math.floor(Math.random() * kingfisherColors.length)]
-        });
-      }
-
-      // Tail
-      for (let i = 0; i < 20; i++) {
-        const t = i / 20;
-        points.push({
-          x: cx - 35 * scale - t * 15 * scale + (Math.random() - 0.5) * 2,
-          y: cy + 5 * scale + Math.sin(t * Math.PI) * 8 * scale + (Math.random() - 0.5) * 2,
-          color: kingfisherColors[Math.floor(Math.random() * kingfisherColors.length)]
-        });
-      }
-
-      // Branch (horizontal line under bird)
-      for (let i = 0; i < 100; i++) {
-        const t = i / 100;
-        points.push({
-          x: cx - 80 * scale + t * 160 * scale + (Math.random() - 0.5) * 2,
-          y: cy + 35 * scale + Math.sin(t * 10) * 3 * scale + (Math.random() - 0.5) * 1,
-          color: '#3D2B1F'
-        });
-      }
-
-      // Leaves on branch
-      for (let i = 0; i < 30; i++) {
-        points.push({
-          x: cx - 60 * scale + Math.random() * 120 * scale,
-          y: cy + 25 * scale + Math.random() * 15 * scale - 10 * scale,
-          color: '#2E7D32'
-        });
-      }
-
-      return points;
-    }
-
-    // Create sunset gradient background particles (atmospheric)
-    function createSunsetParticles(cx: number, cy: number, w: number, h: number): {x: number, y: number, color: string}[] {
-      const points: {x: number, y: number, color: string}[] = [];
-
-      // Sun
-      const sunY = cy - 60;
-      for (let i = 0; i < 120; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const r = Math.random() * 35;
-        points.push({
-          x: cx + Math.cos(angle) * r,
-          y: sunY + Math.sin(angle) * r,
-          color: sunsetColors[Math.floor(Math.random() * 4)]
-        });
-      }
-
-      // Sun rays
-      for (let i = 0; i < 60; i++) {
-        const angle = (i / 60) * Math.PI - Math.PI / 2;
-        const r = 40 + Math.random() * 80;
-        points.push({
-          x: cx + Math.cos(angle) * r,
-          y: sunY + Math.sin(angle) * r,
-          color: sunsetColors[Math.floor(Math.random() * 3)]
-        });
-      }
-
-      // Hills silhouette (bottom)
-      for (let i = 0; i < 80; i++) {
-        const x = (i / 80) * w;
-        const hillHeight = 80 + Math.sin(i * 0.3) * 20 + Math.cos(i * 0.1) * 15;
-        points.push({
-          x: x + (Math.random() - 0.5) * 3,
-          y: h - hillHeight + (Math.random() - 0.5) * 3,
-          color: '#1a1a2e'
-        });
-      }
-
-      // Distant town lights
-      for (let i = 0; i < 20; i++) {
-        points.push({
-          x: Math.random() * w,
-          y: h - 90 - Math.random() * 30,
-          color: '#FFD23F'
-        });
-      }
-
-      // Grass blades on hill
-      for (let i = 0; i < 100; i++) {
-        points.push({
-          x: Math.random() * w,
-          y: h - 60 - Math.random() * 30,
-          color: '#1B5E20'
-        });
-      }
-
-      return points;
-    }
-
-    // Combine all scene points
-    const scenePoints = [
-      ...createSunsetParticles(centerX, centerY, width, height),
-      ...createKingfisherSilhouette(centerX - 20, centerY + 20, 1.2)
-    ];
-
-    // Create particles from scene points
-    scenePoints.forEach((point) => {
-      particles.push(new Particle(
-        point.x, point.y,
-        point.x, point.y, // Target is same as start for scene formation
-        point.color,
-        Math.random() * 200 // Staggered entry
-      ));
-    });
-
-    // Create text particles for "Loading..."
-    const loadingText = "LOADING";
-    const fontSize = 28;
-    ctx.font = `${fontSize}px 'Space Grotesk', sans-serif`;
-    const textWidth = ctx.measureText(loadingText).width;
-    const textStartX = centerX - textWidth / 2;
-    const textY = centerY + 120;
-
-    let xPos = textStartX;
-    loadingText.split('').forEach((char) => {
-      const charWidth = ctx.measureText(char).width;
-      const x = xPos + charWidth / 2;
-      textParticles.push(new TextParticle(x, textY, char, '#FFD23F'));
-      xPos += charWidth;
-    });
-
+    const cycleSeconds = 4.4;
     let startTime = performance.now();
-    let lastTime = startTime;
 
-    const animate = (currentTime: number) => {
-      const deltaTime = currentTime - lastTime;
-      lastTime = currentTime;
-      const elapsed = (currentTime - startTime) / 1000; // seconds
-      const progress = Math.min(1, elapsed / 3); // 3 second cycle
+    const animate = (now: number) => {
+      const elapsed = ((now - startTime) / 1000) % cycleSeconds;
 
-      // Clear with sunset gradient background
-      const gradient = ctx.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, '#0D1B2A'); // Deep night
-      gradient.addColorStop(0.3, '#1B263B');
-      gradient.addColorStop(0.5, '#2C3E6B');
-      gradient.addColorStop(0.7, '#FF6B35');
-      gradient.addColorStop(1, '#F7931E');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
+      ctx.save();
+      ctx.scale(dpr, dpr);
 
-      // Draw sun glow
-      const sunGlow = ctx.createRadialGradient(centerX, centerY - 60, 0, centerX, centerY - 60, 150);
-      sunGlow.addColorStop(0, 'rgba(255, 210, 63, 0.4)');
-      sunGlow.addColorStop(0.5, 'rgba(247, 147, 30, 0.2)');
-      sunGlow.addColorStop(1, 'rgba(255, 107, 53, 0)');
-      ctx.fillStyle = sunGlow;
-      ctx.fillRect(0, 0, width, height);
+      // Rich twilight-to-emerald card backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0b1526');
+      bg.addColorStop(0.55, '#132a46');
+      bg.addColorStop(1, '#0f3d3e');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
 
-      // Update and draw particles
-      particles.forEach(p => {
-        p.update(deltaTime, width, height, progress * 1000);
-        p.draw(ctx);
-      });
+      // Soft sun/moon glow behind bird
+      const glow = ctx.createRadialGradient(cx, H * 0.45, 8, cx, H * 0.45, 130);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
+      glow.addColorStop(0.5, 'rgba(16, 185, 129, 0.14)');
+      glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
 
-      // Update and draw text particles
-      textParticles.forEach(tp => {
-        tp.update(progress, width, height);
-        tp.draw(ctx);
-      });
+      // Phase 1 (0 -> 1.2s): Branch draws + particles fly in to form Kingfisher on branch
+      // Phase 2 (1.2 -> 2.1s): Crisp Kingfisher perched on the branch
+      // Phase 3 (2.1 -> 2.8s): Particles disperse outward
+      // Phase 4 (2.8 -> 4.4s): Particles form glowing ✓ tick mark + Kingfisher perches on the ✓!
 
-      // Draw format label and email at bottom
-      if (progress > 0.3) {
-        ctx.globalAlpha = Math.min(1, (progress - 0.3) * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '14px "Space Grotesk", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`Preparing ${formatLabel} for ${recipientEmail}`, centerX, height - 40);
-        ctx.fillText('Personalizing cover • Assembling pages • Encrypting delivery', centerX, height - 20);
+      // Draw branch during phases 1-2 (fades out during dispersion)
+      if (elapsed < 2.45) {
+        const branchAlpha =
+          elapsed < 0.4
+            ? easeOutCubic(elapsed / 0.4)
+            : elapsed > 2.05
+              ? 1 - easeInOutCubic((elapsed - 2.05) / 0.4)
+              : 1;
+        ctx.save();
+        ctx.globalAlpha = branchAlpha;
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 115, branchY + 14);
+        ctx.quadraticCurveTo(cx - 10, branchY - 4, cx + 105, branchY + 6);
+        ctx.stroke();
+        // Leaf twig
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.ellipse(cx + 84, branchY - 2, 10, 4.5, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
-      // Check if cycle complete
-      if (progress >= 1) {
-        startTime = currentTime;
-        lastTime = currentTime;
+      // Draw particles across phases
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let x = p.birdX;
+        let y = p.birdY;
+        let col = p.color;
+        let alpha = 1;
 
-        // Reset particles for next cycle - disperse and reform
-        particles.forEach((p) => {
-          p.phase = 'entering';
-          p.life = 0;
-          p.delay = Math.random() * 200;
-          p.vx = 0;
-          p.vy = 0;
-          p.size = Math.random() * 2 + 1;
-          // New random target position (slightly different each cycle)
-          p.targetX = p.targetX + (Math.random() - 0.5) * 10;
-          p.targetY = p.targetY + (Math.random() - 0.5) * 10;
-        });
+        if (elapsed < 1.2) {
+          const t = easeOutCubic((elapsed - p.delay) / (1.0 - p.delay));
+          x = lerp(p.startX, p.birdX, t);
+          y = lerp(p.startY, p.birdY, t);
+        } else if (elapsed < 2.1) {
+          x = p.birdX;
+          y = p.birdY + Math.sin(elapsed * 5 + i * 0.2) * 0.8;
+          alpha = elapsed > 1.7 ? 1 - (elapsed - 1.7) / 0.4 : 1;
+        } else if (elapsed < 2.75) {
+          const t = easeOutCubic((elapsed - 2.1) / 0.65);
+          x = lerp(p.birdX, p.burstX, t);
+          y = lerp(p.birdY, p.burstY, t);
+          col = t > 0.5 ? p.tickColor : p.color;
+        } else {
+          const t = easeInOutCubic((elapsed - 2.75) / 0.65);
+          x = lerp(p.burstX, p.tickX, t);
+          y = lerp(p.burstY, p.tickY, t);
+          col = p.tickColor;
+          alpha = elapsed > 3.55 ? Math.max(0.25, 1 - (elapsed - 3.55) / 0.6) : 1;
+        }
 
-        textParticles.forEach(tp => {
-          tp.phase = 'forming';
-          tp.x = tp.originalX;
-          tp.y = tp.originalY;
-          tp.vx = 0;
-          tp.vy = 0;
-          tp.size = 12;
-        });
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
+      // Crisp Kingfisher vector perched on branch during Phase 1.5 - 2.15
+      if (elapsed >= 0.9 && elapsed < 2.25) {
+        const birdAlpha =
+          elapsed < 1.25
+            ? easeOutCubic((elapsed - 0.9) / 0.35)
+            : elapsed > 1.95
+              ? 1 - easeOutCubic((elapsed - 1.95) / 0.3)
+              : 1;
+        const bob = Math.sin(elapsed * 6) * 1.4;
+        drawKingfisherVector(ctx, birdPerchX, birdPerchY, 1.05, birdAlpha, bob);
+      }
+
+      // Crisp glowing Tick Mark (✓) + Kingfisher sitting on the Tick Mark in Phase 4!
+      if (elapsed >= 3.15) {
+        const tickAlpha = easeOutCubic((elapsed - 3.15) / 0.45);
+        ctx.save();
+        ctx.globalAlpha = tickAlpha;
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.moveTo(tickP1.x, tickP1.y);
+        ctx.lineTo(tickP2.x, tickP2.y);
+        ctx.lineTo(tickP3.x, tickP3.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Kingfisher glides in and perches right on top of the ✓ tick mark!
+        const perchT = easeOutCubic((elapsed - 3.25) / 0.55);
+        const kx = lerp(cx - 70, tickPerchX, perchT);
+        const ky = lerp(H * 0.22, tickPerchY, perchT);
+        const bob = perchT >= 1 ? Math.sin(elapsed * 6) * 1.2 : 0;
+        drawKingfisherVector(ctx, kx, ky, 0.78, tickAlpha, bob);
+      }
+
+      // Bottom status text
+      ctx.save();
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+      ctx.font = '600 12.5px "Inter", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const statusLine =
+        elapsed >= 3.2
+          ? `Ready & sending ${formatLabel} to ${recipientEmail}`
+          : `Personalizing ${formatLabel} cover & pages…`;
+      ctx.fillText(statusLine, cx, H - 22);
+      ctx.restore();
+
+      ctx.restore();
       animationIdRef.current = requestAnimationFrame(animate);
     };
 
     animationIdRef.current = requestAnimationFrame(animate);
 
     return () => {
-      if (animationIdRef.current) {
-        cancelAnimationFrame(animationIdRef.current);
-      }
-      window.removeEventListener('resize', resize);
+      if (animationIdRef.current) cancelAnimationFrame(animationIdRef.current);
     };
   }, [visible, formatLabel, recipientEmail]);
 
@@ -480,8 +397,8 @@ export const KingfisherLoader: React.FC<KingfisherLoaderProps> = ({
           ref={canvasRef}
           className="kingfisher-canvas"
           aria-hidden="true"
-          width={400}
-          height={400}
+          width={380}
+          height={320}
         />
         <div className="kingfisher-copy">
           <h3>Crafting Your {formatLabel}…</h3>
