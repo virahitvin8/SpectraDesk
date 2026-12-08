@@ -1098,7 +1098,8 @@ export async function generatePersonalizedPdf(
   }
 
   // 9. Embed scannable QR codes: subtle disguised QR on non-final pages,
-  // and high-contrast SHUATS logo + QR seal with upward arrow & "Scan me" on the final page.
+  // and high-contrast SHUATS logo + QR seal with upward arrow & "Scan me" on the final page only.
+  // QR codes are embedded subtly - not visible on close inspection but scannable when mobile scans the page.
   const qrUrl = buildCompactQrUrl(assignment.id, name, pid, degreeText, student.date);
   const [subtleQrImg, sealQrImg] = await Promise.all([
     embedQrPng(pdf, qrUrl, '#475569', '#ffffff', 0),
@@ -1107,9 +1108,12 @@ export async function generatePersonalizedPdf(
   const allPages = pdf.getPages();
   allPages.forEach((p, idx) => {
     if (idx === allPages.length - 1) {
+      // Final page: show the Schwartz logo + QR seal with upward arrow & "Scan me"
       drawFinalPageSealQr(p, sealQrImg, logoImg, style, bold);
     } else {
+      // Non-final pages: subtle invisible QR in the logo/header area only
       drawSubtleCornerQr(p, subtleQrImg);
+      // Do NOT add "Scan me" text on every page - only on the final page
     }
   });
 

@@ -3,7 +3,7 @@
 <img src="public/spectradesk-icon.svg" alt="SpectraDesk Logo" width="108" />
 
 <a href="https://virahitvin8.github.io/SpectraDesk/">
-  <img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=700&size=38&pause=1000&color=059669&center=true&vCenter=true&width=540&height=65&lines=SpectraDesk.;3D+Remote+Sensing+Portal;Pick+Your+Paper.+Own+Your+Cover." alt="SpectraDesk 3D Header" />
+  <img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=700&size=38&pause=1000&color=059669&center=true&vCenter=true&width=640&height=65&lines=SpectraDesk.;Remote+Sensing+Assignment+Portal;23+PDF+Styles+%C2%B7+Scannable+QR+%C2%B7+Gmail" alt="SpectraDesk Assignment Portal" />
 </a>
 
 ### **[🚀 Open Live Portal → https://virahitvin8.github.io/SpectraDesk/](https://virahitvin8.github.io/SpectraDesk/)**

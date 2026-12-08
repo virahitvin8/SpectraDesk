@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
-  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Download,
-  Github,
   GraduationCap,
   Layers3,
   Loader2,
@@ -13,11 +15,8 @@ import {
   Play,
   Plus,
   Radio,
-  ScanLine,
   Send,
   ShieldCheck,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import {
@@ -38,10 +37,10 @@ import {
   sendAssignmentEmail,
   type EmailDeliveryResult,
 } from './emailClient';
-import { CommunityPortals } from './components/CommunityPortals';
 import { CursorCrew } from './components/CursorCrew';
 import { UniverseLoader } from './components/UniverseLoader';
 
+type StepKind = 'home' | 'select' | 'details' | 'thanks';
 type BusyKind = 'email' | null;
 
 interface RecentExplorer {
@@ -61,7 +60,6 @@ interface QrAutoDownloadState {
 }
 
 const RECENT_STORAGE_KEY = 'spectradesk_recent_explorers_v1';
-const GITHUB_PROFILE = 'https://github.com/virahitvin8';
 
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -78,20 +76,12 @@ function fileStem(name: string): string {
   return cleaned || 'Student';
 }
 
-function handleCardPointerMove(event: PointerEvent<HTMLButtonElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = ((event.clientX - rect.left) / rect.width) * 100;
-  const y = ((event.clientY - rect.top) / rect.height) * 100;
-  event.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
-  event.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
-}
-
-function staggerStyle(index: number): CSSProperties {
-  return { '--stagger': index } as CSSProperties;
-}
-
 export default function App() {
-  const [course, setCourse] = useState<CourseKey>('RGIS803');
+  const [step, setStep] = useState<StepKind>('home');
+  const [openCourses, setOpenCourses] = useState<Record<CourseKey, boolean>>({
+    RGIS803: false,
+    RGIS804: false,
+  });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
   const [name, setName] = useState('');
@@ -103,7 +93,6 @@ export default function App() {
   const [error, setError] = useState('');
   const [emailResult, setEmailResult] = useState<EmailDeliveryResult | null>(null);
   const [qrDownload, setQrDownload] = useState<QrAutoDownloadState | null>(null);
-  const [scrollMotion, setScrollMotion] = useState({ p: 0, eyeX: 0, eyeY: 0, rot: 0 });
   const [recentExplorers, setRecentExplorers] = useState<RecentExplorer[]>(() => {
     try {
       const raw = localStorage.getItem(RECENT_STORAGE_KEY);
@@ -116,20 +105,15 @@ export default function App() {
     }
     return [];
   });
-  const [videoMuted, setVideoMuted] = useState(true);
-  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const [motion, setMotion] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
 
-  const courseInfo = COURSES[course];
-  const courseTopics = assignmentsFor(course);
-  const availableTopics = courseTopics.filter((t) => !selectedIds.includes(t.id));
   const selectedAssignments = selectedIds
     .map((id) => ASSIGNMENTS.find((a) => a.id === id))
     .filter((a): a is AssignmentTopic => Boolean(a));
 
-  const displayDate = formatDate(date, selectedAssignments[0]?.date ?? courseTopics[0].date);
+  const displayDate = formatDate(date, selectedAssignments[0]?.date ?? 'December 2026');
   const trimmedName = name.trim();
   const trimmedPid = pid.trim();
   const trimmedEmail = recipientEmail.trim();
@@ -140,11 +124,6 @@ export default function App() {
     consent &&
     selectedAssignments.length > 0;
   const emailConfigured = isEmailDeliveryConfigured();
-
-  const groups = availableTopics.reduce<Record<string, AssignmentTopic[]>>((acc, item) => {
-    (acc[item.group] ??= []).push(item);
-    return acc;
-  }, {});
 
   // Auto-download personalized PDF when opened from a printed QR code (?dl=1&a=...&n=...&p=...&deg=...&dt=...)
   useEffect(() => {
@@ -176,7 +155,6 @@ export default function App() {
       ? formatDate(rawDate, matched.date)
       : rawDate || matched.date;
 
-    setCourse(matched.course);
     setSelectedIds([matched.id]);
     if (rawName) setName(rawName);
     if (rawPid) setPid(rawPid);
@@ -242,7 +220,7 @@ export default function App() {
     };
   }, []);
 
-  // Load real users from Google Apps Script on mount
+  // Load recent users from Google Apps Script on mount for CursorCrew
   useEffect(() => {
     const url = getEmailWebhookUrl();
     if (!url) return;
@@ -263,81 +241,19 @@ export default function App() {
       });
   }, []);
 
-  // Sync hero video play/pause with motion toggle
-  useEffect(() => {
-    const vid = heroVideoRef.current;
-    if (!vid) return;
-    if (motion) {
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
-  }, [motion]);
-
-  // Scroll-driven directional & revolving neon motion
-  useEffect(() => {
-    if (!motion) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      const angle = p * Math.PI * 4;
-      setScrollMotion({
-        p,
-        eyeX: Math.sin(angle) * 26,
-        eyeY: Math.cos(angle * 0.75) * 18,
-        rot: p * 360,
-      });
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [motion]);
-
-  useEffect(() => {
-    const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
-    if (!motion || !('IntersectionObserver' in window)) {
-      elements.forEach((el) => el.classList.add('revealed'));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
-    );
-    elements.forEach((el) => {
-      if (!el.classList.contains('revealed')) {
-        observer.observe(el);
-      }
-    });
-    return () => observer.disconnect();
-  }, [motion, course]);
-
   function clearOutputs() {
     setEmailResult(null);
     setError('');
   }
 
-  function chooseCourse(next: CourseKey) {
-    setCourse(next);
-    clearOutputs();
+  function toggleCourse(key: CourseKey) {
+    setOpenCourses((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
-  function addAssignment(id: string) {
-    setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  function toggleAssignment(id: string) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
     clearOutputs();
   }
 
@@ -386,7 +302,6 @@ export default function App() {
           recipientEmail: trimmedEmail,
         });
         if (!result.ok) {
-          // Automatic fallback download so large files (e.g. 13 MB LULC manual) never leave the user stuck
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
@@ -438,6 +353,8 @@ export default function App() {
         }
         return next;
       });
+
+      setStep('thanks');
     } catch (cause) {
       setEmailResult({
         ok: false,
@@ -463,35 +380,24 @@ export default function App() {
         formatLabel="PDF"
         recipientEmail={trimmedEmail}
       />
-      <div className="scroll-progress" aria-hidden="true" />
       <div className="world-glow" aria-hidden="true" />
       <div className="stars" aria-hidden="true" />
 
-      <div className="shell">
+      <div className="shell shell-compact">
         <nav className="site-nav">
-          <a className="brand" href="#top">
+          <button
+            type="button"
+            className="brand brand-btn"
+            onClick={() => setStep('home')}
+          >
             <span className="brand-icon">
               <img src="./spectradesk-icon.svg" alt="SpectraDesk" width={26} height={26} />
             </span>
             <span>
               SpectraDesk<span className="brand-dot">.</span>
             </span>
-          </a>
+          </button>
           <div className="nav-actions">
-            <a className="nav-link" href="#build">
-              Build
-            </a>
-            <a className="nav-link" href="#portals">
-              Portals
-            </a>
-            <a
-              className="nav-link nav-github"
-              href={GITHUB_PROFILE}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github size={15} /> GitHub
-            </a>
             <button
               type="button"
               className="icon-btn"
@@ -504,22 +410,10 @@ export default function App() {
           </div>
         </nav>
 
-        <main>
+        <main className="step-main">
           {qrDownload && (
-            <section
-              className="panel fade-slide-in"
-              style={{
-                marginTop: '18px',
-                padding: '16px 20px',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '12px',
-              }}
-              aria-live="polite"
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <section className="panel qr-banner fade-slide-in" aria-live="polite">
+              <div className="qr-banner-info">
                 {qrDownload.status === 'preparing' && <Loader2 size={18} className="spin" />}
                 {qrDownload.status === 'ready' && <CheckCircle2 size={18} />}
                 {qrDownload.status === 'error' && <AlertTriangle size={18} />}
@@ -529,7 +423,7 @@ export default function App() {
                     {qrDownload.status === 'ready' && `Your PDF is ready: ${qrDownload.filename}`}
                     {qrDownload.status === 'error' && 'QR Download Issue'}
                   </strong>
-                  <div style={{ fontSize: '0.88rem', opacity: 0.8 }}>
+                  <div className="qr-banner-sub">
                     {qrDownload.status === 'preparing' &&
                       'Generating your personalized PDF soft copy automatically.'}
                     {qrDownload.status === 'ready' &&
@@ -538,7 +432,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="qr-banner-actions">
                 {qrDownload.status === 'ready' && qrDownload.blobUrl && (
                   <a
                     href={qrDownload.blobUrl}
@@ -563,8 +457,11 @@ export default function App() {
             </section>
           )}
 
-          <section className="hero" id="top">
-            <div className="hero-copy reveal" style={staggerStyle(0)}>
+          {step === 'home' && (
+            <section className="step-home fade-slide-in" aria-label="Welcome">
+              <div className="home-logo-wrap">
+                <img src="./spectradesk-icon.svg" alt="SpectraDesk Logo" width={64} height={64} />
+              </div>
               <span className="hero-badge">
                 <span className="status-dot" />
                 SPECTRADESK · ASSIGNMENT PORTAL
@@ -574,284 +471,173 @@ export default function App() {
                 <br />
                 <span className="accent">Put your name on it.</span>
               </h1>
-              <p className="hero-description">
-                Choose an assignment, select your degree, enter your name, PID and date,
-                and receive your personalized <strong>PDF</strong> file directly in your email.
+              <p className="hero-description home-desc">
+                Select your assignments, enter your details, and receive your
+                personalized <strong>PDF</strong> directly in your email.
               </p>
-              <div className="hero-actions">
-                <a className="btn btn-primary" href="#build">
-                  Choose assignments <ArrowDown size={17} />
-                </a>
-                <a className="btn btn-ghost" href="#portals">
-                  Discover portals
-                </a>
-              </div>
-              <div className="hero-pills">
-                <span>
-                  <GraduationCap size={16} /> 10 assignments ready
-                </span>
-                <span>
-                  <ScanLine size={16} /> M.Sc. &amp; M.Tech. supported
-                </span>
-                <span>
-                  <ShieldCheck size={16} /> Direct email delivery
-                </span>
-              </div>
-            </div>
-
-            <div className="hero-glass-stage reveal" aria-label="SpectraDesk Animated Visual">
-              <div
-                className="glass-orb orb-a"
-                style={{ transform: `translate(${scrollMotion.eyeX * 0.5}px, ${scrollMotion.eyeY * 0.5}px)` }}
-              />
-              <div
-                className="glass-orb orb-b"
-                style={{ transform: `translate(${-scrollMotion.eyeX * 0.4}px, ${-scrollMotion.eyeY * 0.4}px)` }}
-              />
-              <div
-                className="leaf-glass-card"
-                style={{ transform: `translateY(${scrollMotion.eyeY * 0.3}px)` }}
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={() => setStep('select')}
               >
-                <video
-                  ref={heroVideoRef}
-                  className="leaf-hero-img"
-                  src="./hero-preview.mp4"
-                  poster="./hero-poster.jpg"
-                  autoPlay={motion}
-                  loop
-                  muted={videoMuted}
-                  playsInline
-                  preload="metadata"
-                  aria-label="SpectraDesk portal demo video"
-                />
-                <div className="leaf-glass-overlay">
-                  <span className="leaf-chip">PDF</span>
-                  <button
-                    type="button"
-                    className="leaf-chip leaf-audio-btn"
-                    onClick={() => {
-                      const next = !videoMuted;
-                      setVideoMuted(next);
-                      if (heroVideoRef.current) {
-                        heroVideoRef.current.muted = next;
-                        heroVideoRef.current.play().catch(() => {});
-                      }
-                    }}
-                    aria-label={videoMuted ? 'Unmute demo audio' : 'Mute demo audio'}
-                  >
-                    {videoMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
-                    <span>{videoMuted ? 'UNMUTE' : 'AUDIO ON'}</span>
-                  </button>
-                </div>
+                Choose Assignments <ArrowRight size={18} />
+              </button>
+            </section>
+          )}
+
+          {step === 'select' && (
+            <section className="step-container fade-slide-in" aria-label="Choose Assignments">
+              <div className="step-top-row">
+                <button
+                  type="button"
+                  className="back-link"
+                  onClick={() => setStep('home')}
+                >
+                  <ArrowLeft size={16} /> Back
+                </button>
+                <span className="step-pill">Step 1 of 3</span>
               </div>
-            </div>
-          </section>
 
-          <div className="quest-strip reveal" style={staggerStyle(1)}>
-            <div>
-              <span className="quest-number">01</span>
-              <span>PICK YOUR COURSE</span>
-            </div>
-            <span className="quest-line" />
-            <div>
-              <span className="quest-number">02</span>
-              <span>PICK YOUR ASSIGNMENT</span>
-            </div>
-            <span className="quest-line" />
-            <div>
-              <span className="quest-number">03</span>
-              <span>SEND TO EMAIL</span>
-            </div>
-          </div>
+              <div className="section-kicker">CHOOSE COURSE &amp; ASSIGNMENTS</div>
+              <h2 className="section-title">Click to add to your list</h2>
 
-          <section className="portal-viz-panel reveal" style={staggerStyle(1)} aria-label="Portal Telemetry and Badges">
-            <div className="portal-badges-row">
-              <a
-                href="https://github.com/virahitvin8/SpectraDesk/actions/workflows/deploy.yml"
-                target="_blank"
-                rel="noreferrer"
-                className="badge-link"
-              >
-                <img
-                  src="https://github.com/virahitvin8/SpectraDesk/actions/workflows/deploy.yml/badge.svg"
-                  alt="Deploy to GitHub Pages"
-                  loading="lazy"
-                />
-              </a>
-              <a
-                href="https://repoclip.io/v/d21ae741-d428-43eb-8f56-a1f7216571df"
-                target="_blank"
-                rel="noreferrer"
-                className="badge-link"
-              >
-                <img
-                  src="https://repoclip.io/api/badge/d21ae741-d428-43eb-8f56-a1f7216571df"
-                  alt="SpectraDesk Assignment Portal Video"
-                  loading="lazy"
-                />
-              </a>
-              <a
-                href="https://github.com/virahitvin8/SpectraDesk"
-                target="_blank"
-                rel="noreferrer"
-                className="badge-link"
-              >
-                <img
-                  src="https://img.shields.io/github/last-commit/virahitvin8/SpectraDesk?style=flat-square&color=10b981&label=Updated"
-                  alt="Last Commit"
-                  loading="lazy"
-                />
-              </a>
-              <img src="./badges/spectradesk-live.svg" alt="SpectraDesk 24/7 Cloud Live" className="custom-svg-badge" />
-              <img src="./badges/assignments-ready.svg" alt="10 Papers Ready" className="custom-svg-badge" />
-              <img src="./badges/zero-cost.svg" alt="100% Free and Fast" className="custom-svg-badge" />
-              <span className="viz-pill">
-                <span className="status-dot" />
-                24/7 Cloud Webhook
-              </span>
-              <span className="viz-pill">
-                Queue: <strong>{selectedIds.length}</strong> / {ASSIGNMENTS.length}
-              </span>
-              <span className="viz-pill">
-                Engine: <strong>PDF</strong>
-              </span>
-            </div>
-
-            <div className="viz-bars-grid">
-              <div className="viz-bar-card">
-                <div className="viz-bar-head">
-                  <span>RGIS: 803 · Hyperspectral RS</span>
-                  <strong>8 / 10 papers</strong>
-                </div>
-                <div className="viz-track">
-                  <div className="viz-fill viz-fill-emerald" style={{ width: '80%' }} />
-                </div>
-              </div>
-              <div className="viz-bar-card">
-                <div className="viz-bar-head">
-                  <span>RGIS: 804 · Microwave RS</span>
-                  <strong>2 / 10 papers</strong>
-                </div>
-                <div className="viz-track">
-                  <div className="viz-fill viz-fill-sky" style={{ width: '20%' }} />
-                </div>
-              </div>
-              <div className="viz-bar-card">
-                <div className="viz-bar-head">
-                  <span>Selected Queue Progress</span>
-                  <strong>{Math.round((selectedIds.length / ASSIGNMENTS.length) * 100)}%</strong>
-                </div>
-                <div className="viz-track">
-                  <div
-                    className="viz-fill viz-fill-amber"
-                    style={{ width: `${Math.max(4, Math.round((selectedIds.length / ASSIGNMENTS.length) * 100))}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="workspace" id="build">
-            <div className="picker reveal" style={staggerStyle(0)}>
-              <div className="section-kicker">01 / CHOOSE THE COURSE</div>
-              <h2 className="section-title">Two worlds. Ten missions.</h2>
-
-              <div className="course-grid">
-                {COURSE_ORDER.map((key, idx) => {
+              <div className="course-accordion-list">
+                {COURSE_ORDER.map((key) => {
                   const info = COURSES[key];
-                  const active = course === key;
+                  const isOpen = openCourses[key];
+                  const topics = assignmentsFor(key);
+                  const selectedInCourse = topics.filter((t) => selectedIds.includes(t.id)).length;
+                  const groups = topics.reduce<Record<string, AssignmentTopic[]>>((acc, item) => {
+                    (acc[item.group] ??= []).push(item);
+                    return acc;
+                  }, {});
+
                   return (
-                    <button
-                      type="button"
+                    <div
                       key={key}
-                      className={`course-card reveal ${active ? 'selected' : ''}`}
-                      style={staggerStyle(idx)}
-                      onClick={() => chooseCourse(key)}
-                      onPointerMove={handleCardPointerMove}
-                      aria-pressed={active}
+                      className={`panel course-accordion ${isOpen ? 'open' : ''}`}
                     >
-                      <div className="course-card-top">
-                        <span className="course-icon">
-                          {key === 'RGIS804' ? <Radio size={22} /> : <Layers3 size={22} />}
-                        </span>
-                        <span className={`tag ${active ? 'tag-live' : ''}`}>
-                          {active ? 'SELECTED' : 'SELECT'}
-                        </span>
-                      </div>
-                      <span className="course-code">{info.code}</span>
-                      <h3>{info.title}</h3>
-                      <p>{assignmentsFor(key).length} assignments available</p>
-                    </button>
+                      <button
+                        type="button"
+                        className="course-accordion-head"
+                        onClick={() => toggleCourse(key)}
+                        aria-expanded={isOpen}
+                      >
+                        <div className="course-accordion-left">
+                          <span className="course-icon">
+                            {key === 'RGIS804' ? <Radio size={20} /> : <Layers3 size={20} />}
+                          </span>
+                          <div>
+                            <span className="course-code">{info.code}</span>
+                            <h3>{info.title}</h3>
+                            <small>
+                              {topics.length} assignments
+                              {selectedInCourse > 0 ? ` · ${selectedInCourse} selected` : ''}
+                            </small>
+                          </div>
+                        </div>
+                        <ChevronDown
+                          size={20}
+                          className={`accordion-chevron ${isOpen ? 'rotated' : ''}`}
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div className="course-accordion-body">
+                          {Object.entries(groups).map(([group, items]) => (
+                            <div className="topic-group" key={group}>
+                              <div className="topic-group-head">
+                                <span>{group}</span>
+                                <span>{items.length}</span>
+                              </div>
+                              {items.map((item, index) => {
+                                const isSelected = selectedIds.includes(item.id);
+                                return (
+                                  <button
+                                    type="button"
+                                    key={item.id}
+                                    className={`topic-card ${isSelected ? 'topic-card-selected' : ''}`}
+                                    onClick={() => toggleAssignment(item.id)}
+                                    aria-pressed={isSelected}
+                                  >
+                                    <span className="topic-num">
+                                      {String(index + 1).padStart(2, '0')}
+                                    </span>
+                                    <span className="topic-text">
+                                      <strong>{item.shortTitle}</strong>
+                                      {item.course !== 'RGIS803' && <small>{item.studyArea}</small>}
+                                    </span>
+                                    <span className={`topic-check ${isSelected ? 'checked' : ''}`}>
+                                      {isSelected ? <Check size={16} /> : <Plus size={16} />}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
 
-              <div className="section-kicker topic-kicker">02 / CHOOSE ASSIGNMENTS</div>
-              <h2 className="section-title">Click to add to your list</h2>
-
-              {Object.keys(groups).length === 0 ? (
-                <div className="panel" style={{ padding: '18px', marginTop: '14px' }}>
-                  <p className="empty-basket">
-                    All assignments in <strong>{courseInfo.code}</strong> are in your
-                    Selected Assignments list. Click <strong>×</strong> on any item in
-                    Selected Assignments to move it back here.
-                  </p>
-                </div>
-              ) : (
-                <div className="topic-groups">
-                  {Object.entries(groups).map(([group, items]) => (
-                    <div className="topic-group" key={group}>
-                      <div className="topic-group-head">
-                        <span>{group}</span>
-                        <span>{items.length}</span>
-                      </div>
-                      {items.map((item, index) => (
-                        <button
-                          type="button"
-                          key={item.id}
-                          className="topic-card reveal revealed"
-                          style={staggerStyle(index)}
-                          onClick={() => addAssignment(item.id)}
-                        >
-                          <span className="topic-num">{String(index + 1).padStart(2, '0')}</span>
-                          <span className="topic-text">
-                            <strong>{item.shortTitle}</strong>
-                            <small>{item.studyArea}</small>
-                          </span>
-                          <Plus size={18} className="topic-arrow" />
-                        </button>
-                      ))}
-                    </div>
-                  ))}
+              {selectedIds.length > 0 && (
+                <div className="proceed-bar fade-slide-in">
+                  <span>
+                    <strong>{selectedIds.length}</strong> assignment
+                    {selectedIds.length > 1 ? 's' : ''} selected
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setStep('details')}
+                  >
+                    Proceed <ArrowRight size={17} />
+                  </button>
                 </div>
               )}
-            </div>
+            </section>
+          )}
 
-            <aside className="personalize">
-              <div className="panel form-card reveal" style={staggerStyle(1)}>
-                <div className="section-kicker">03 / YOUR DETAILS</div>
+          {step === 'details' && (
+            <section className="step-container fade-slide-in" aria-label="Your Details">
+              <div className="step-top-row">
+                <button
+                  type="button"
+                  className="back-link"
+                  onClick={() => setStep('select')}
+                >
+                  <ArrowLeft size={16} /> Back
+                </button>
+                <span className="step-pill">Step 2 of 3</span>
+              </div>
+
+              <div className="panel form-card">
+                <div className="section-kicker">YOUR DETAILS</div>
                 <h2 className="section-title">Make it yours.</h2>
 
-                <div className="auto-course">
-                  <span className="tag tag-live">ACTIVE SUBJECT</span>
-                  <p>{courseInfo.fullLabel}</p>
-                  <small>Switch subjects on the left to add from both RGIS 803 &amp; 804.</small>
-                </div>
-
-                <div className="selected-basket">
+                <div className="selected-strip-wrap">
                   <div className="selected-basket-head">
-                    <span>Selected Assignments</span>
+                    <span>Assignment PDF files</span>
                     <span>{selectedAssignments.length}</span>
                   </div>
                   {selectedAssignments.length === 0 ? (
                     <p className="empty-basket">
-                      No assignments selected yet. Click any assignment on the left to add it here.
+                      No assignments selected.{' '}
+                      <button
+                        type="button"
+                        className="inline-link-btn"
+                        onClick={() => setStep('select')}
+                      >
+                        Go back to choose assignments
+                      </button>
                     </p>
                   ) : (
-                    <div className="selected-list">
+                    <div className="selected-hscroll" role="list">
                       {selectedAssignments.map((item) => (
-                        <div key={item.id} className="selected-item">
-                          <div className="selected-item-btn">
+                        <div key={item.id} className="selected-hchip" role="listitem">
+                          <div className="selected-hchip-text">
                             <span className="selected-item-code">{COURSES[item.course].code}</span>
                             <span className="selected-item-title">{item.shortTitle}</span>
                           </div>
@@ -859,10 +645,9 @@ export default function App() {
                             type="button"
                             className="remove-chip-btn"
                             aria-label={`Remove ${item.shortTitle}`}
-                            title="Cancel and return to Choose Assignments"
                             onClick={() => removeAssignment(item.id)}
                           >
-                            <X size={15} />
+                            <X size={14} />
                           </button>
                         </div>
                       ))}
@@ -942,7 +727,7 @@ export default function App() {
                   </label>
 
                   <label className="field">
-                    <span>Your email address</span>
+                    <span>Email ID</span>
                     <input
                       type="email"
                       required
@@ -974,6 +759,12 @@ export default function App() {
                     </div>
                   )}
 
+                  {emailResult && !emailResult.ok && (
+                    <div className="email-status fade-slide-in err" role="status">
+                      <AlertTriangle size={15} /> {emailResult.message}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
                     className="btn btn-primary btn-block"
@@ -989,59 +780,102 @@ export default function App() {
                       </>
                     )}
                   </button>
-
-                  {emailResult && (
-                    <div
-                      className={`email-status fade-slide-in ${emailResult.ok ? 'ok' : 'err'}`}
-                      role="status"
-                    >
-                      {emailResult.ok ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}{' '}
-                      {emailResult.message}
-                    </div>
-                  )}
-
-                  {!ready && (
-                    <p className="ready-hint">
-                      <ArrowUpRight size={14} /> Select at least 1 assignment, enter your
-                      name, PID, email, and tick the confirmation to send.
-                    </p>
-                  )}
                 </form>
 
                 <p className="privacy">
-                  <ShieldCheck size={15} /> Nothing is stored. Your personalized front
-                  page is assembled in your browser and sent directly to your email.
+                  <ShieldCheck size={15} /> Nothing is stored. Your personalized PDF is
+                  assembled in your browser and sent directly to your email.
                 </p>
               </div>
-            </aside>
-          </section>
+            </section>
+          )}
 
-          <CommunityPortals />
+          {step === 'thanks' && (
+            <section className="step-container step-thanks fade-slide-in" aria-label="Thank You">
+              <div className="panel thanks-hero">
+                <div className="thanks-icon">
+                  <CheckCircle2 size={32} />
+                </div>
+                <h2>Thank you!</h2>
+                {emailResult?.message && (
+                  <p className="thanks-status">{emailResult.message}</p>
+                )}
+                <h3 className="thanks-subtitle">
+                  Curious minds. <span className="accent">Your next portal awaits.</span>
+                </h3>
+              </div>
+
+              <div className="portal-grid">
+                <article className="panel portal-card">
+                  <div className="portal-top">
+                    <img className="project-logo" src="./seva-gis-logo.png" alt="Seva GIS logo" />
+                    <span className="tag">EARTH OBSERVATION</span>
+                  </div>
+                  <h3>Seva GIS</h3>
+                  <p>
+                    Explore a geospatial portal for your area of interest, with satellite
+                    observations, vegetation, terrain, soil, and weather tools.
+                  </p>
+                  <div className="portal-actions">
+                    <a
+                      className="btn btn-primary"
+                      href="https://sevagis.dpdns.org/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Try Seva GIS <ArrowUpRight size={16} />
+                    </a>
+                  </div>
+                </article>
+
+                <article className="panel portal-card">
+                  <div className="portal-top">
+                    <img
+                      className="project-logo"
+                      src="./stepguide-studio-logo.svg"
+                      alt="StepGuide Studio logo"
+                    />
+                    <span className="tag">CAPTURE → CREATE</span>
+                  </div>
+                  <h3>StepGuide Studio</h3>
+                  <p>
+                    Turn your desktop workflow into a step-by-step guide. Record,
+                    annotate, and export clean documentation effortlessly.
+                  </p>
+                  <div className="portal-actions">
+                    <a
+                      className="btn btn-ghost"
+                      href="https://github.com/virahitvin8/StepGuide-Studio"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Try StepGuide Studio <ArrowUpRight size={16} />
+                    </a>
+                  </div>
+                </article>
+              </div>
+
+              <div className="thanks-again">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setSelectedIds([]);
+                    setEmailResult(null);
+                    setError('');
+                    setStep('home');
+                  }}
+                >
+                  Send Another Assignment
+                </button>
+              </div>
+            </section>
+          )}
         </main>
 
         <footer className="site-footer">
-          <div>
-            <a className="brand footer-brand" href="#top">
-              <span className="brand-icon">
-                <img src="./spectradesk-icon.svg" alt="SpectraDesk" width={20} height={20} />
-              </span>
-              <span>SpectraDesk.</span>
-            </a>
-            <p>
-              Built for M.Sc. &amp; M.Tech. students. Keep exploring.
-            </p>
-          </div>
-          <div className="footer-links">
-            <a href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">
-              <Github size={14} /> GitHub
-            </a>
-            <a href="#build">Build a copy</a>
-            <a href="#portals">Portals</a>
-            <span className="footer-tag">RGIS 803 · RGIS 804</span>
-          </div>
           <p className="footer-note">
-            SpectraDesk adds only the standard front page. Assignment content remains
-            the work of its authors. Logos and linked projects belong to their owners.
+            SpectraDesk · Built for M.Sc. &amp; M.Tech. Remote Sensing &amp; GIS students.
           </p>
         </footer>
       </div>
