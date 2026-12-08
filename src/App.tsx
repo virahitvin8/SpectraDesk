@@ -39,7 +39,7 @@ import {
   type EmailDeliveryResult,
 } from './emailClient';
 import { CursorCrew } from './components/CursorCrew';
-import { UniverseLoader } from './components/UniverseLoader';
+import { KingfisherLoader } from './components/KingfisherLoader';
 
 type StepKind = 'home' | 'select' | 'details' | 'thanks';
 type BusyKind = 'email' | null;
@@ -376,7 +376,7 @@ export default function App() {
   return (
     <div className="world" data-motion={motion ? 'on' : 'off'}>
       <CursorCrew enabled={motion} names={recentExplorers.map((u) => u.name)} />
-      <UniverseLoader
+      <KingfisherLoader
         visible={busy === 'email'}
         formatLabel="PDF"
         recipientEmail={trimmedEmail}

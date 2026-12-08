@@ -2241,6 +2241,62 @@ body {
 }
 
 
+/* ---------------- Kingfisher Sunset Particle Loader ---------------- */
+
+.kingfisher-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(248, 250, 252, 0.72);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+.kingfisher-card {
+  width: min(440px, 100%);
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  text-align: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.35),
+    0 0 40px rgba(16, 185, 129, 0.25);
+}
+
+.kingfisher-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 380px;
+  max-height: 380px;
+  margin: 0 auto 18px;
+  border-radius: 16px;
+  background: #0D1B2A;
+}
+
+.kingfisher-copy h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kingfisher-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.kingfisher-copy strong {
+  color: #34d399;
+}
+
 /* ---------------- Universe Planets Orbiting Loader ---------------- */
 
 .universe-overlay {
