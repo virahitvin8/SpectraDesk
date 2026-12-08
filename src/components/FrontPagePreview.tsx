@@ -25,7 +25,9 @@ export function FrontPagePreview({ assignment, course, student }: Props) {
           <span className="paper-title-label">Title: </span>
           {assignment.title}
         </p>
-        <p className="paper-study">Study Area: {assignment.studyArea}</p>
+        {course.key !== 'RGIS803' && (
+          <p className="paper-study">Study Area: {assignment.studyArea}</p>
+        )}
 
         <p className="paper-centre">{course.centre}</p>
         <p className="paper-degree">{student.degree?.trim() || course.degree}</p>

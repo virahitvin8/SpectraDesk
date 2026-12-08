@@ -42,9 +42,6 @@
   <a href="https://pdf-lib.js.org/">
     <img src="https://img.shields.io/badge/PDF%20Engine-pdf--lib-e11d48?style=for-the-badge" alt="pdf-lib" />
   </a>
-  <a href="https://stuk.github.io/jszip/">
-    <img src="https://img.shields.io/badge/DOCX%20Engine-JSZip-7c3aed?style=for-the-badge" alt="JSZip" />
-  </a>
   <a href="https://script.google.com/">
     <img src="https://img.shields.io/badge/Delivery-24%2F7%20Apps%20Script-10b981?style=for-the-badge&logo=google&logoColor=white" alt="24/7 Cloud Delivery" />
   </a>
@@ -56,9 +53,6 @@
   </a>
   <a href="https://virahitvin8.github.io/SpectraDesk/#build">
     <img src="public/badges/assignments-ready.svg" alt="10 Papers Ready" />
-  </a>
-  <a href="https://virahitvin8.github.io/SpectraDesk/#build">
-    <img src="public/badges/formats-supported.svg" alt="PDF and DOCX Supported" />
   </a>
   <a href="https://virahitvin8.github.io/SpectraDesk/">
     <img src="public/badges/zero-cost.svg" alt="100% Free and Fast" />
@@ -97,13 +91,13 @@
 ## ✨ Introduction
 
 **SpectraDesk** is a lightweight, **100% free**, **24/7 cloud-hosted** assignment personalization and email delivery portal built for **M.Sc.** and **M.Tech.** Remote Sensing & GIS students.  
-Instead of manually editing cover pages for every practical manual or literature review, students open the link, pick their assignments across courses, enter their credentials (**Name**, **PID**, **Degree**, **Date**, and **Email**), and receive ready-to-submit **PDF** or **Word (.docx)** files directly in their inbox.
+Instead of manually editing cover pages for every practical manual or literature review, students open the link, pick their assignments across courses, enter their credentials (**Name**, **PID**, **Degree**, **Date**, and **Email**), and receive ready-to-submit **PDF** files directly in their inbox.
 
 <div align="center">
 
-| ⚡ Zero Server Cost | 🔐 Privacy-First | 📄 Dual Format | 📬 Direct Gmail Delivery |
+| ⚡ Zero Server Cost | 🔐 Privacy-First | 📄 PDF Engine | 📬 Direct Gmail Delivery |
 | :---: | :---: | :---: | :---: |
-| Hosted free on GitHub Pages + Google Apps Script | Cover pages assembled locally in your browser | Instant **PDF** (`pdf-lib`) & **Word** (`.docx`) | Sent straight to your inbox with no spam |
+| Hosted free on GitHub Pages + Google Apps Script | Cover pages assembled locally in your browser | Instant **PDF** (`pdf-lib`) with randomized page frames | Sent straight to your inbox with no spam |
 
 </div>
 
@@ -116,12 +110,9 @@ flowchart LR
     A["🌐 Student Opens Portal<br/>(GitHub Pages 24/7)"] --> B["📚 Select Course<br/>RGIS: 803 / RGIS: 804"]
     B --> C["➕ Add Assignments<br/>Choose ↔ Selected List"]
     C --> D["🪪 Enter Credentials<br/>Degree · Name · PID · Date · Email"]
-    D --> E{"📄 Choose Format"}
-    E -->|PDF| F["pdf-lib Engine<br/>Times New Roman Cover + Body"]
-    E -->|DOCX| G["JSZip XML Engine<br/>Personalized Word Cover + Body"]
+    D --> F["📄 pdf-lib Engine<br/>Times New Roman Cover + Styled Body"]
     F --> H["📧 Google Apps Script<br/>GmailApp.sendEmail"]
-    G --> H
-    H --> I["📬 Student Inbox<br/>Personalized Attachment + Seva GIS"]
+    H --> I["📬 Student Inbox<br/>Personalized PDF + Seva GIS"]
 ```
 
 ---
@@ -148,9 +139,9 @@ flowchart LR
 
 | Course Code | Course Title | Included Assignments | Formats |
 | :--- | :--- | :--- | :---: |
-| **RGIS: 803** | Hyperspectral Remote Sensing (`1A2`) | Mineral Mapping, Crop Trait Retrieval, Soil Organic Carbon, Methane Plume Detection | `PDF` · `DOCX` |
-| **RGIS: 803** | Hyperspectral Remote Sensing (`2A2`) | Imaging Modes & Data Cube, Absorption Features & Physics, Multispectral vs. Hyperspectral, Sensor Selection (Clay Alteration) | `PDF` · `DOCX` |
-| **RGIS: 804** | Microwave Remote Sensing | SAR-Based LULC Classification (Gonda), Sentinel-1D Multi-Temporal Flood Mapping (Manorama) | `PDF` · `DOCX` |
+| **RGIS: 803** | Hyperspectral Remote Sensing (`1A2`) | Mineral Mapping, Crop Trait Retrieval, Soil Organic Carbon, Methane Plume Detection | `PDF` |
+| **RGIS: 803** | Hyperspectral Remote Sensing (`2A2`) | Imaging Modes & Data Cube, Absorption Features & Physics, Multispectral vs. Hyperspectral, Sensor Selection (Clay Alteration) | `PDF` |
+| **RGIS: 804** | Microwave Remote Sensing | SAR-Based LULC Classification (Gonda), Sentinel-1D Multi-Temporal Flood Mapping (Manorama) | `PDF` |
 
 ---
 
@@ -160,8 +151,8 @@ flowchart LR
 | :---: | :--- | :--- |
 | **01** | **Choose Subject** | Click **RGIS: 803** or **RGIS: 804** — course code and title auto-populate. |
 | **02** | **Build Your List** | Click any assignment under **Choose Assignments** to move it into **Selected Assignments** (click `×` anytime to remove it and return it to the list). |
-| **03** | **Enter Details** | Select **M.Sc.** or **M.Tech.**, enter **Full Name**, **PID Number**, **Date**, **Format** (`PDF` or `DOCX`), and **Email Address**, then tick the confirmation box. |
-| **04** | **Send to Email** | Click **Send PDF/DOCX to Email** — your personalized file is assembled in-browser and delivered straight to your inbox. |
+| **03** | **Enter Details** | Select **M.Sc.** or **M.Tech.**, enter **Full Name**, **PID Number**, **Date**, and **Email Address**, then tick the confirmation box. |
+| **04** | **Send to Email** | Click **Send PDF to Email** — your personalized PDF is assembled in-browser and delivered straight to your inbox. |
 
 ---
 

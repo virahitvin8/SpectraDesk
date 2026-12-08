@@ -4,7 +4,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   CheckCircle2,
-  FileType2,
   Github,
   GraduationCap,
   Layers3,
@@ -32,7 +31,6 @@ import {
   type CourseKey,
 } from './catalog';
 import { generatePersonalizedPdf } from './pdfGenerator';
-import { generatePersonalizedDocx } from './docxGenerator';
 import {
   getEmailWebhookUrl,
   isEmailDeliveryConfigured,
@@ -43,7 +41,6 @@ import { CommunityPortals } from './components/CommunityPortals';
 import { CursorCrew } from './components/CursorCrew';
 import { UniverseLoader } from './components/UniverseLoader';
 
-type FormatKind = 'pdf' | 'docx';
 type BusyKind = 'email' | null;
 
 interface RecentExplorer {
@@ -88,7 +85,6 @@ export default function App() {
   const [course, setCourse] = useState<CourseKey>('RGIS803');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
-  const [format, setFormat] = useState<FormatKind>('pdf');
   const [name, setName] = useState('');
   const [pid, setPid] = useState('');
   const [date, setDate] = useState('');
@@ -246,7 +242,6 @@ export default function App() {
 
   async function buildAssignmentBlob(
     item: AssignmentTopic,
-    kind: FormatKind,
   ): Promise<{ blob: Blob; filename: string }> {
     const itemDate = formatDate(date, item.date);
     const details = {
@@ -255,12 +250,9 @@ export default function App() {
       date: itemDate,
       degree,
     };
-    const blob =
-      kind === 'pdf'
-        ? await generatePersonalizedPdf(item, details)
-        : await generatePersonalizedDocx(item, details);
+    const blob = await generatePersonalizedPdf(item, details);
     const shortSlug = item.id.replace(/[^a-zA-Z0-9]+/g, '-');
-    const filename = `Assignment-${item.course}-${shortSlug}-${fileStem(trimmedName)}.${kind}`;
+    const filename = `Assignment-${item.course}-${shortSlug}-${fileStem(trimmedName)}.pdf`;
     return { blob, filename };
   }
 
@@ -274,7 +266,7 @@ export default function App() {
       let sentCount = 0;
       let downloadedFallback = 0;
       for (const item of selectedAssignments) {
-        const { blob, filename } = await buildAssignmentBlob(item, format);
+        const { blob, filename } = await buildAssignmentBlob(item);
         const itemCourse = COURSES[item.course];
         const result = await sendAssignmentEmail({
           studentName: trimmedName,
@@ -282,7 +274,7 @@ export default function App() {
           degree,
           course: itemCourse.fullLabel,
           assignment: item.title,
-          attachmentType: format === 'pdf' ? 'PDF' : 'DOCX',
+          attachmentType: 'PDF',
           fileName: filename,
           blob,
           recipientEmail: trimmedEmail,
@@ -319,7 +311,7 @@ export default function App() {
         setEmailResult({
           ok: true,
           configured: true,
-          message: `Sent ${sentCount} personalized ${format.toUpperCase()} assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}. (If not in Primary Inbox within 30s, please check Spam or Updates.)`,
+          message: `Sent ${sentCount} personalized PDF assignment${sentCount > 1 ? 's' : ''} to ${trimmedEmail}. (If not in Primary Inbox within 30s, please check Spam or Updates.)`,
         });
       }
 
@@ -362,7 +354,7 @@ export default function App() {
       <CursorCrew enabled={motion} names={recentExplorers.map((u) => u.name)} />
       <UniverseLoader
         visible={busy === 'email'}
-        formatLabel={format.toUpperCase()}
+        formatLabel="PDF"
         recipientEmail={trimmedEmail}
       />
       <div className="scroll-progress" aria-hidden="true" />
@@ -420,8 +412,7 @@ export default function App() {
               </h1>
               <p className="hero-description">
                 Choose an assignment, select your degree, enter your name, PID and date,
-                and receive your personalized <strong>PDF</strong> or{' '}
-                <strong>Word (.docx)</strong> file directly in your email.
+                and receive your personalized <strong>PDF</strong> file directly in your email.
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#build">
@@ -470,7 +461,7 @@ export default function App() {
                   aria-label="SpectraDesk portal demo video"
                 />
                 <div className="leaf-glass-overlay">
-                  <span className="leaf-chip">PDF · DOCX</span>
+                  <span className="leaf-chip">PDF</span>
                   <button
                     type="button"
                     className="leaf-chip leaf-audio-btn"
@@ -549,7 +540,6 @@ export default function App() {
               </a>
               <img src="./badges/spectradesk-live.svg" alt="SpectraDesk 24/7 Cloud Live" className="custom-svg-badge" />
               <img src="./badges/assignments-ready.svg" alt="10 Papers Ready" className="custom-svg-badge" />
-              <img src="./badges/formats-supported.svg" alt="PDF and DOCX Supported" className="custom-svg-badge" />
               <img src="./badges/zero-cost.svg" alt="100% Free and Fast" className="custom-svg-badge" />
               <span className="viz-pill">
                 <span className="status-dot" />
@@ -559,7 +549,7 @@ export default function App() {
                 Queue: <strong>{selectedIds.length}</strong> / {ASSIGNMENTS.length}
               </span>
               <span className="viz-pill">
-                Engine: <strong>{format.toUpperCase()}</strong>
+                Engine: <strong>PDF</strong>
               </span>
             </div>
 
@@ -787,34 +777,6 @@ export default function App() {
                     <small className="field-note">Printed as: {displayDate}</small>
                   </label>
 
-                  <div className="field">
-                    <span>Attachment format (for email)</span>
-                    <div className="segmented" role="group" aria-label="Attachment format">
-                      <button
-                        type="button"
-                        className={`seg-btn ${format === 'pdf' ? 'active' : ''}`}
-                        aria-pressed={format === 'pdf'}
-                        onClick={() => {
-                          setFormat('pdf');
-                          clearOutputs();
-                        }}
-                      >
-                        <FileType2 size={14} /> PDF (.pdf)
-                      </button>
-                      <button
-                        type="button"
-                        className={`seg-btn ${format === 'docx' ? 'active' : ''}`}
-                        aria-pressed={format === 'docx'}
-                        onClick={() => {
-                          setFormat('docx');
-                          clearOutputs();
-                        }}
-                      >
-                        <FileType2 size={14} /> Word (.docx)
-                      </button>
-                    </div>
-                  </div>
-
                   <label className="field">
                     <span>Your email address</span>
                     <input
@@ -855,11 +817,11 @@ export default function App() {
                   >
                     {busy === 'email' ? (
                       <>
-                        <Loader2 size={17} className="spin" /> Sending {format.toUpperCase()} to your email…
+                        <Loader2 size={17} className="spin" /> Sending PDF to your email…
                       </>
                     ) : (
                       <>
-                        <Send size={17} /> Send {format.toUpperCase()} to Email
+                        <Send size={17} /> Send PDF to Email
                       </>
                     )}
                   </button>

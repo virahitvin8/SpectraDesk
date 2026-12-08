@@ -1,4 +1,4 @@
-export type EmailAttachmentType = 'PDF' | 'DOCX';
+export type EmailAttachmentType = 'PDF';
 
 export interface EmailDeliveryPayload {
   studentName: string;
@@ -61,7 +61,7 @@ export function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * Posts the generated PDF/DOCX file and student metadata to the configured
+ * Posts the generated PDF file and student metadata to the configured
  * Google Apps Script Web App (`VITE_EMAIL_WEBHOOK_URL`).
  */
 export async function sendAssignmentEmail(
