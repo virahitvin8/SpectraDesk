@@ -1,26 +1,28 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Reenie+Beanie&family=Space+Grotesk:wght@500;700&display=swap');
+
 :root {
   --bg: #f8fafc;
   --bg-2: #f1f5f9;
   --panel: #ffffff;
   --panel-2: #f8fafc;
   --ink: #0f172a;
-  --muted: #475569;
-  --muted-soft: #64748b;
-  --line: rgba(15, 23, 42, 0.1);
-  --line-strong: rgba(5, 150, 105, 0.36);
-  --emerald: #059669;
-  --emerald-bright: #10b981;
-  --cyan: #0284c7;
-  --amber: #d97706;
-  --danger: #dc2626;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05), 0 16px 36px rgba(15, 23, 42, 0.06);
+  --muted: #334155;
+  --muted-soft: #475569;
+  --line: rgba(15, 23, 42, 0.12);
+  --line-strong: rgba(5, 150, 105, 0.45);
+  --emerald: #047857;
+  --emerald-bright: #059669;
+  --cyan: #0369a1;
+  --amber: #b45309;
+  --danger: #b91c1c;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 16px 36px rgba(15, 23, 42, 0.08);
   --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Kalam", "Caveat", "Space Grotesk", cursive, sans-serif;
+  --font-body: "Kalam", "Caveat", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -38,9 +40,32 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 1.05rem;
+  font-weight: 700;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Force handwriting stylus font & darker high-contrast styling across interactive portal elements */
+h1, h2, h3, h4, h5, h6,
+button, label, span, p, a, input, select,
+.course-card, .topic-card, .selected-item, .portal-card, .quest-strip,
+.style-preview-title, .style-preview-label, .thanks-title, .proceed-btn {
+  font-family: 'Kalam', 'Caveat', cursive, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* Specific bold high-contrast selectors for mobile readability */
+.course-title, .topic-title, .portal-title, .step-title, h3, h2, strong, th,
+.style-preview-title, .thanks-title {
+  color: #0b1329 !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+}
+
+.course-subtitle, .topic-meta, .muted, p, span, label {
+  color: #1e293b !important;
+  font-weight: 700 !important;
 }
 
 #root {
@@ -3064,4 +3089,90 @@ body {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--muted);
+}
+
+
+/* =========================================================
+   Wavy Handwriting Fonts, Dark Mobile Contrast & Chameleon Hue
+   ========================================================= */
+:root {
+  --font-script: 'Kaushan Script', 'Caveat', cursive;
+  --scroll-hue: 0deg;
+}
+
+.step-home h1,
+.section-title,
+.step-pill,
+.btn,
+.back-link,
+.course-accordion-left .course-code,
+.course-accordion-left h3,
+.thanks-hero h2,
+.thanks-subtitle {
+  font-family: var(--font-script);
+  letter-spacing: 0.01em;
+}
+
+/* Keep assignment lists & group headers in crisp standard sans */
+.topic-group-head,
+.topic-text strong,
+.topic-text small {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Darker, bolder mobile-friendly contrast */
+.course-accordion-left h3 {
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 1.18rem;
+}
+
+.course-accordion-left .course-code {
+  color: #064e3b;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.course-accordion-left small {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.section-kicker {
+  color: #064e3b;
+  font-weight: 700;
+}
+
+.field > span {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Distinct base accent hues per block type + chameleon speed-reactive shift */
+[data-tone='rgis803'] {
+  --base-hue: 162deg;
+}
+
+[data-tone='rgis804'] {
+  --base-hue: 222deg;
+}
+
+[data-tone='action'] {
+  --base-hue: 345deg;
+}
+
+[data-tone='portal'] {
+  --base-hue: 265deg;
+}
+
+[data-tone] {
+  --active-hue: calc(var(--base-hue, 162deg) + var(--chameleon-hue, 0deg) + var(--scroll-hue, 0deg));
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+@media (hover: hover) {
+  [data-tone].snake-surface:hover {
+    border-color: hsla(var(--active-hue), var(--chameleon-sat, 72%), 42%, 0.55);
+    box-shadow: 0 10px 24px -10px hsla(var(--active-hue), var(--chameleon-sat, 72%), 40%, 0.25);
+  }
 }

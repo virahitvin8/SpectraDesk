@@ -78,6 +78,8 @@ function fileStem(name: string): string {
   return cleaned || 'Student';
 }
 
+let lastPointer = { x: 0, y: 0, t: 0 };
+
 function handleSnakePointerMove(event: PointerEvent<HTMLElement>) {
   const rect = event.currentTarget.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -89,6 +91,17 @@ function handleSnakePointerMove(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
   event.currentTarget.style.setProperty('--sx', `${sx}px`);
   event.currentTarget.style.setProperty('--sy', `${sy}px`);
+
+  const now = performance.now();
+  const dt = Math.max(8, now - lastPointer.t);
+  const dist = Math.hypot(event.clientX - lastPointer.x, event.clientY - lastPointer.y);
+  const speed = Math.min(3.5, dist / dt);
+  lastPointer = { x: event.clientX, y: event.clientY, t: now };
+
+  const hueShift = Math.round((speed * 48) % 140);
+  const sat = Math.round(64 + Math.min(30, speed * 14));
+  event.currentTarget.style.setProperty('--chameleon-hue', `${hueShift}deg`);
+  event.currentTarget.style.setProperty('--chameleon-sat', `${sat}%`);
 }
 
 export default function App() {
@@ -236,6 +249,33 @@ export default function App() {
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
   }, []);
+
+  // Scroll-speed chameleon hue shift
+  useEffect(() => {
+    if (!motion) return;
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const now = performance.now();
+        const dy = Math.abs(window.scrollY - lastY);
+        const dt = Math.max(16, now - lastT);
+        const speed = Math.min(3, dy / dt);
+        lastY = window.scrollY;
+        lastT = now;
+        const hue = Math.round((window.scrollY * 0.12 + speed * 45) % 120);
+        document.documentElement.style.setProperty('--scroll-hue', `${hue}deg`);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [motion]);
 
   // Load recent users from Google Apps Script on mount for CursorCrew
   useEffect(() => {
@@ -528,6 +568,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn-primary btn-lg snake-surface"
+                data-tone="action"
                 onPointerMove={handleSnakePointerMove}
                 onClick={() => setStep('select')}
               >
@@ -571,6 +612,7 @@ export default function App() {
                       <button
                         type="button"
                         className="course-accordion-head snake-surface"
+                        data-tone={key === 'RGIS803' ? 'rgis803' : 'rgis804'}
                         onPointerMove={handleSnakePointerMove}
                         onClick={() => toggleCourse(key)}
                         aria-expanded={isOpen}
@@ -609,6 +651,7 @@ export default function App() {
                                     type="button"
                                     key={item.id}
                                     className={`topic-card snake-surface ${isSelected ? 'topic-card-selected' : ''}`}
+                                    data-tone={item.course === 'RGIS803' ? 'rgis803' : 'rgis804'}
                                     onPointerMove={handleSnakePointerMove}
                                     onClick={() => toggleAssignment(item.id)}
                                     aria-pressed={isSelected}
@@ -644,6 +687,7 @@ export default function App() {
                   <button
                     type="button"
                     className="btn btn-primary snake-surface"
+                    data-tone="action"
                     onPointerMove={handleSnakePointerMove}
                     onClick={() => setStep('details')}
                   >
@@ -693,6 +737,7 @@ export default function App() {
                         <div
                           key={item.id}
                           className="selected-hchip snake-surface"
+                          data-tone="action"
                           role="listitem"
                           onPointerMove={handleSnakePointerMove}
                         >
@@ -840,6 +885,7 @@ export default function App() {
                   <button
                     type="submit"
                     className="btn btn-primary btn-block snake-surface"
+                    data-tone="action"
                     onPointerMove={handleSnakePointerMove}
                     disabled={!ready || busy !== null}
                   >
@@ -881,6 +927,7 @@ export default function App() {
               <div className="portal-grid">
                 <article
                   className="panel portal-card snake-surface"
+                  data-tone="portal"
                   onPointerMove={handleSnakePointerMove}
                 >
                   <div className="portal-top">
@@ -906,6 +953,7 @@ export default function App() {
 
                 <article
                   className="panel portal-card snake-surface"
+                  data-tone="portal"
                   onPointerMove={handleSnakePointerMove}
                 >
                   <div className="portal-top">
@@ -938,6 +986,7 @@ export default function App() {
                 <button
                   type="button"
                   className="btn btn-primary snake-surface"
+                  data-tone="action"
                   onPointerMove={handleSnakePointerMove}
                   onClick={() => {
                     setSelectedIds([]);

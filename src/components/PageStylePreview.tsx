@@ -287,6 +287,16 @@ export function PageStylePreview({
             {/* Main outer border */}
             {renderMiniBorder(style, svgW, svgH)}
 
+            {/* Ornamental corner accents (reflecting public/borders/*.png) */}
+            {style.ornament && (
+              <g stroke={style.primaryHex} fill="none" strokeWidth={1.1} opacity={0.55}>
+                <path d={`M ${m + 4} ${m + 14} Q ${m + 4} ${m + 4} ${m + 14} ${m + 4}`} />
+                <path d={`M ${svgW - m - 14} ${m + 4} Q ${svgW - m - 4} ${m + 4} ${svgW - m - 4} ${m + 14}`} />
+                <path d={`M ${m + 4} ${svgH - m - 14} Q ${m + 4} ${svgH - m - 4} ${m + 14} ${svgH - m - 4}`} />
+                <path d={`M ${svgW - m - 14} ${svgH - m - 4} Q ${svgW - m - 4} ${svgH - m - 4} ${svgW - m - 4} ${svgH - m - 14}`} />
+              </g>
+            )}
+
             {/* Header & footer accent rules */}
             <line
               x1={m + 14}

@@ -1,4 +1,4 @@
-import { PDFDocument, PDFImage, PDFPage, StandardFonts, rgb, PDFFont, RGB } from 'pdf-lib';
+import { PDFDocument, PDFImage, PDFPage, StandardFonts, degrees, rgb, PDFFont, RGB } from 'pdf-lib';
 import QRCode from 'qrcode';
 import { AssignmentTopic, COURSES, DEGREE_OPTIONS, UNIVERSITY, assetUrl } from './catalog';
 
@@ -27,11 +27,18 @@ export type HeaderFooterKind =
   | 'split-bar'
   | 'minimal-line';
 
+export type OrnamentKind =
+  | 'floral-corner'
+  | 'vintage-filigree'
+  | 'geometric-ornate'
+  | 'certificate-crest';
+
 export interface PageStyle {
   id: string;
   label: string;
   borderKind: BorderKind;
   headerFooterKind: HeaderFooterKind;
+  ornament?: OrnamentKind;
   primary: RGB;
   secondary: RGB;
   primaryHex: string;
@@ -46,6 +53,7 @@ export const PAGE_STYLES: PageStyle[] = [
     label: 'Navy · Double Diamond',
     borderKind: 'double-diamond',
     headerFooterKind: 'rule-with-diamond',
+    ornament: 'certificate-crest',
     primary: rgb(0.086, 0.227, 0.42),
     secondary: rgb(0.38, 0.53, 0.72),
     primaryHex: '#163A6B',
@@ -58,6 +66,7 @@ export const PAGE_STYLES: PageStyle[] = [
     label: 'Royal Purple · Ornate Bracket',
     borderKind: 'ornate-bracket',
     headerFooterKind: 'double-rule',
+    ornament: 'vintage-filigree',
     primary: rgb(0.35, 0.14, 0.56),
     secondary: rgb(0.62, 0.46, 0.78),
     primaryHex: '#59248F',
@@ -70,6 +79,7 @@ export const PAGE_STYLES: PageStyle[] = [
     label: 'Emerald · Stepped Deco',
     borderKind: 'stepped-deco',
     headerFooterKind: 'centered-tick',
+    ornament: 'geometric-ornate',
     primary: rgb(0.055, 0.41, 0.31),
     secondary: rgb(0.38, 0.67, 0.57),
     primaryHex: '#0E694F',
@@ -82,6 +92,7 @@ export const PAGE_STYLES: PageStyle[] = [
     label: 'Burgundy · Triple Academic',
     borderKind: 'triple-academic',
     headerFooterKind: 'split-bar',
+    ornament: 'floral-corner',
     primary: rgb(0.51, 0.11, 0.17),
     secondary: rgb(0.75, 0.46, 0.51),
     primaryHex: '#821C2B',
@@ -386,7 +397,47 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
   });
 }
 
-function drawPageDecorations(page: PDFPage, style: PageStyle): void {
+function drawOrnamentalCorners(page: PDFPage, ornamentImg: PDFImage): void {
+  const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
+  const m = BORDER_INSET + 2;
+  const sz = 30;
+  const opacity = 0.32;
+  // Top-Left
+  page.drawImage(ornamentImg, { x: ox + m, y: oy + H - m - sz, width: sz, height: sz, opacity });
+  // Top-Right
+  page.drawImage(ornamentImg, {
+    x: ox + W - m - sz,
+    y: oy + H - m,
+    width: sz,
+    height: sz,
+    rotate: degrees(-90),
+    opacity,
+  });
+  // Bottom-Right
+  page.drawImage(ornamentImg, {
+    x: ox + W - m,
+    y: oy + m + sz,
+    width: sz,
+    height: sz,
+    rotate: degrees(180),
+    opacity,
+  });
+  // Bottom-Left
+  page.drawImage(ornamentImg, {
+    x: ox + m + sz,
+    y: oy + m,
+    width: sz,
+    height: sz,
+    rotate: degrees(90),
+    opacity,
+  });
+}
+
+function drawPageDecorations(
+  page: PDFPage,
+  style: PageStyle,
+  ornamentImg: PDFImage | null = null,
+): void {
   const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
   const { primary, secondary, borderKind, headerFooterKind } = style;
   const m = BORDER_INSET;
@@ -763,6 +814,9 @@ function drawPageDecorations(page: PDFPage, style: PageStyle): void {
 
   // Complementary parallel inner margin accents
   drawParallelInnerMarginAccents(page, style);
+  if (ornamentImg) {
+    drawOrnamentalCorners(page, ornamentImg);
+  }
 }
 
 /** Replace characters outside WinAnsi so StandardFonts never throws. */
@@ -1147,8 +1201,22 @@ export async function generatePersonalizedPdf(
     color: slate,
   });
 
+  // Load optional ornamental corner PNG if configured for this style
+  let ornamentImg: PDFImage | null = null;
+  if (style.ornament) {
+    try {
+      const ornBytes = await fetch(assetUrl(`borders/${style.ornament}.png`)).then((r) => {
+        if (!r.ok) throw new Error('ornament');
+        return r.arrayBuffer();
+      });
+      ornamentImg = await pdf.embedPng(ornBytes);
+    } catch {
+      ornamentImg = null;
+    }
+  }
+
   // Apply chosen page style (CropBox-safe border + header/footer accent rules) to Page 1
-  drawPageDecorations(page, style);
+  drawPageDecorations(page, style, ornamentImg);
 
   // 8. Append the untouched body pages, replacing the original cover page,
   // and apply the same matching inside shade + border decorations across all body pages.
@@ -1158,7 +1226,7 @@ export async function generatePersonalizedPdf(
     const copied = await pdf.copyPages(sourceDoc, bodyIndices);
     for (const p of copied) {
       drawPageTint(p, style);
-      drawPageDecorations(p, style);
+      drawPageDecorations(p, style, ornamentImg);
       pdf.addPage(p);
     }
   }
