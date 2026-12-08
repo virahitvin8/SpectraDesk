@@ -287,13 +287,40 @@ export function PageStylePreview({
             {/* Main outer border */}
             {renderMiniBorder(style, svgW, svgH)}
 
-            {/* Ornamental corner accents (reflecting public/borders/*.png) */}
+            {/* Ornamental PNG corner borders (matching public/borders/border-01..23.png) */}
             {style.ornament && (
-              <g stroke={style.primaryHex} fill="none" strokeWidth={1.1} opacity={0.55}>
-                <path d={`M ${m + 4} ${m + 14} Q ${m + 4} ${m + 4} ${m + 14} ${m + 4}`} />
-                <path d={`M ${svgW - m - 14} ${m + 4} Q ${svgW - m - 4} ${m + 4} ${svgW - m - 4} ${m + 14}`} />
-                <path d={`M ${m + 4} ${svgH - m - 14} Q ${m + 4} ${svgH - m - 4} ${m + 14} ${svgH - m - 4}`} />
-                <path d={`M ${svgW - m - 14} ${svgH - m - 4} Q ${svgW - m - 4} ${svgH - m - 4} ${svgW - m - 4} ${svgH - m - 14}`} />
+              <g opacity={0.85}>
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={m + 1}
+                  y={m + 1}
+                  width={26}
+                  height={26}
+                />
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={0}
+                  y={0}
+                  width={26}
+                  height={26}
+                  transform={`translate(${svgW - m - 1}, ${m + 1}) scale(-1, 1)`}
+                />
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={0}
+                  y={0}
+                  width={26}
+                  height={26}
+                  transform={`translate(${m + 1}, ${svgH - m - 1}) scale(1, -1)`}
+                />
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={0}
+                  y={0}
+                  width={26}
+                  height={26}
+                  transform={`translate(${svgW - m - 1}, ${svgH - m - 1}) scale(-1, -1)`}
+                />
               </g>
             )}
 
