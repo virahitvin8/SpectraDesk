@@ -182,36 +182,6 @@ export function PageStylePreview({
               </g>
             )}
 
-            {/* Complementary parallel inner vector accents (logo frame + bottom box frame) */}
-            <rect
-              x={svgW / 2 - 18}
-              y={32}
-              width={36}
-              height={32}
-              fill="none"
-              stroke={style.secondaryHex}
-              strokeWidth={0.7}
-              strokeOpacity={0.65}
-              strokeDasharray="6 30"
-            />
-            <rect
-              x={24}
-              y={svgH - 64}
-              width={svgW - 48}
-              height={30}
-              fill={style.primaryHex}
-              fillOpacity={0.04}
-              stroke={style.secondaryHex}
-              strokeWidth={0.85}
-            />
-            <line
-              x1={svgW / 2}
-              y1={svgH - 64}
-              x2={svgW / 2}
-              y2={svgH - 34}
-              stroke={style.secondaryHex}
-              strokeWidth={0.7}
-            />
           </svg>
         </div>
 
