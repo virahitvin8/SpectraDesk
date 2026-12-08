@@ -875,36 +875,13 @@ function drawFinalPageSealQr(
     height: qrSize,
   });
 
-  // Small upward vector arrow + "Scan me" directly below the seal
-  // Using upward symbol (▲) pointing up to scan
-  const arrowTipY = sealY - 2.5;
-  const arrowBaseY = sealY - 7.5;
-  page.drawLine({
-    start: { x: centerX, y: arrowBaseY },
-    end: { x: centerX, y: arrowTipY },
-    thickness: 0.85,
-    color: style.primary,
-  });
-  page.drawLine({
-    start: { x: centerX - 2.5, y: arrowTipY - 2.5 },
-    end: { x: centerX, y: arrowTipY },
-    thickness: 0.85,
-    color: style.primary,
-  });
-  page.drawLine({
-    start: { x: centerX + 2.5, y: arrowTipY - 2.5 },
-    end: { x: centerX, y: arrowTipY },
-    thickness: 0.85,
-    color: style.primary,
-  });
-
-  // "Scan me" text below the upward vector arrow (WinAnsi-safe)
+  // "Scan me" text below the logo seal
   const label = 'Scan me';
   const labelSize = 5.5;
   const labelW = font.widthOfTextAtSize(label, labelSize);
   page.drawText(label, {
     x: centerX - labelW / 2,
-    y: arrowBaseY - 7,
+    y: sealY - 15,
     size: labelSize,
     font,
     color: style.primary,
