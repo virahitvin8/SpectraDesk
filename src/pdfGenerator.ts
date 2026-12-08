@@ -1,5 +1,6 @@
-import { PDFDocument, PDFPage, StandardFonts, rgb, PDFFont, RGB } from 'pdf-lib';
-import { AssignmentTopic, COURSES, UNIVERSITY, assetUrl } from './catalog';
+import { PDFDocument, PDFImage, PDFPage, StandardFonts, rgb, PDFFont, RGB } from 'pdf-lib';
+import QRCode from 'qrcode';
+import { AssignmentTopic, COURSES, DEGREE_OPTIONS, UNIVERSITY, assetUrl } from './catalog';
 
 export interface StudentDetails {
   name: string;
@@ -603,6 +604,136 @@ function normalizeCentreName(text: string): string {
   return text.replace(/geotech\s+cent(?:er|re)/gi, 'Center for Geospatial Technologies');
 }
 
+function buildCompactQrUrl(
+  assignmentId: string,
+  name: string,
+  pid: string,
+  degreeText: string,
+  date: string,
+): string {
+  const matchedDegree = DEGREE_OPTIONS.find(
+    (opt) => opt.fullLabel === degreeText || opt.key === degreeText,
+  );
+  const url = new URL('https://virahitvin8.github.io/SpectraDesk/');
+  url.searchParams.set('dl', '1');
+  url.searchParams.set('a', assignmentId);
+  url.searchParams.set('n', name);
+  url.searchParams.set('p', pid);
+  url.searchParams.set('deg', matchedDegree ? matchedDegree.key : degreeText);
+  url.searchParams.set('dt', date);
+  return url.toString();
+}
+
+async function embedQrPng(
+  pdf: PDFDocument,
+  qrUrl: string,
+  darkHex: string,
+  lightHex: string,
+  margin = 1,
+): Promise<PDFImage> {
+  const dataUrl = await QRCode.toDataURL(qrUrl, {
+    errorCorrectionLevel: 'M',
+    margin,
+    width: 240,
+    color: {
+      dark: darkHex,
+      light: lightHex,
+    },
+  });
+  const bytes = await fetch(dataUrl).then((r) => r.arrayBuffer());
+  return pdf.embedPng(bytes);
+}
+
+function drawSubtleCornerQr(page: PDFPage, qrImg: PDFImage): void {
+  const { width: W } = page.getSize();
+  const size = 20;
+  page.drawImage(qrImg, {
+    x: W - 46,
+    y: 28,
+    width: size,
+    height: size,
+    opacity: 0.2,
+  });
+}
+
+function drawFinalPageSealQr(
+  page: PDFPage,
+  qrImg: PDFImage,
+  logoImg: PDFImage | null,
+  style: PageStyle,
+  font: PDFFont,
+): void {
+  const { width: W } = page.getSize();
+  const sealW = 54;
+  const sealH = logoImg ? (logoImg.height / logoImg.width) * sealW : 54;
+  const sealX = W - 86;
+  const sealY = 44;
+  const centerX = sealX + sealW / 2;
+  const centerY = sealY + sealH / 2;
+
+  if (logoImg) {
+    page.drawImage(logoImg, {
+      x: sealX,
+      y: sealY,
+      width: sealW,
+      height: sealH,
+      opacity: 0.45,
+    });
+  }
+
+  // Crisp white quiet-zone backing inside the logo seal so phone cameras scan reliably
+  const qrBoxSize = 34;
+  const qrSize = 30;
+  page.drawRectangle({
+    x: centerX - qrBoxSize / 2,
+    y: centerY - qrBoxSize / 2,
+    width: qrBoxSize,
+    height: qrBoxSize,
+    color: rgb(1, 1, 1),
+    borderColor: style.primary,
+    borderWidth: 0.65,
+  });
+  page.drawImage(qrImg, {
+    x: centerX - qrSize / 2,
+    y: centerY - qrSize / 2,
+    width: qrSize,
+    height: qrSize,
+  });
+
+  // Small upward vector arrow + "Scan me" directly below the seal
+  const arrowTipY = sealY - 2.5;
+  const arrowBaseY = sealY - 7.5;
+  page.drawLine({
+    start: { x: centerX, y: arrowBaseY },
+    end: { x: centerX, y: arrowTipY },
+    thickness: 0.85,
+    color: style.primary,
+  });
+  page.drawLine({
+    start: { x: centerX - 2.5, y: arrowTipY - 2.5 },
+    end: { x: centerX, y: arrowTipY },
+    thickness: 0.85,
+    color: style.primary,
+  });
+  page.drawLine({
+    start: { x: centerX + 2.5, y: arrowTipY - 2.5 },
+    end: { x: centerX, y: arrowTipY },
+    thickness: 0.85,
+    color: style.primary,
+  });
+
+  const label = 'Scan me';
+  const labelSize = 6.5;
+  const labelW = font.widthOfTextAtSize(label, labelSize);
+  page.drawText(label, {
+    x: centerX - labelW / 2,
+    y: arrowBaseY - 7,
+    size: labelSize,
+    font,
+    color: style.primary,
+  });
+}
+
 export async function generatePersonalizedPdf(
   assignment: AssignmentTopic,
   student: StudentDetails,
@@ -659,14 +790,15 @@ export async function generatePersonalizedPdf(
     return y;
   };
 
-  // 1. University logo
+  // 1. University logo (also reused in the final-page QR seal)
   let cursorY = H - 54;
+  let logoImg: PDFImage | null = null;
   try {
     const logoBytes = await fetch(assetUrl('shuats_logo.png')).then((r) => {
       if (!r.ok) throw new Error('logo');
       return r.arrayBuffer();
     });
-    const logoImg = await pdf.embedPng(logoBytes);
+    logoImg = await pdf.embedPng(logoBytes);
     const logoW = 114;
     const logoH = (logoImg.height / logoImg.width) * logoW;
     page.drawImage(logoImg, {
@@ -787,6 +919,22 @@ export async function generatePersonalizedPdf(
       pdf.addPage(p);
     }
   }
+
+  // 9. Embed scannable QR codes: subtle disguised QR on non-final pages,
+  // and high-contrast SHUATS logo + QR seal with upward arrow & "Scan me" on the final page.
+  const qrUrl = buildCompactQrUrl(assignment.id, name, pid, degreeText, student.date);
+  const [subtleQrImg, sealQrImg] = await Promise.all([
+    embedQrPng(pdf, qrUrl, '#475569', '#ffffff', 0),
+    embedQrPng(pdf, qrUrl, '#0f172a', '#ffffff', 1),
+  ]);
+  const allPages = pdf.getPages();
+  allPages.forEach((p, idx) => {
+    if (idx === allPages.length - 1) {
+      drawFinalPageSealQr(p, sealQrImg, logoImg, style, bold);
+    } else {
+      drawSubtleCornerQr(p, subtleQrImg);
+    }
+  });
 
   pdf.setTitle(toWinAnsi(assignment.title));
   pdf.setAuthor(toWinAnsi(name));

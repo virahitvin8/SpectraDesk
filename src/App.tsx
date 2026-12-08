@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUpRight,
   CheckCircle2,
+  Download,
   Github,
   GraduationCap,
   Layers3,
@@ -51,6 +52,14 @@ interface RecentExplorer {
   time: string;
 }
 
+interface QrAutoDownloadState {
+  status: 'preparing' | 'ready' | 'error';
+  assignmentTitle: string;
+  filename: string;
+  blobUrl?: string;
+  error?: string;
+}
+
 const RECENT_STORAGE_KEY = 'spectradesk_recent_explorers_v1';
 const GITHUB_PROFILE = 'https://github.com/virahitvin8';
 
@@ -93,6 +102,7 @@ export default function App() {
   const [busy, setBusy] = useState<BusyKind>(null);
   const [error, setError] = useState('');
   const [emailResult, setEmailResult] = useState<EmailDeliveryResult | null>(null);
+  const [qrDownload, setQrDownload] = useState<QrAutoDownloadState | null>(null);
   const [scrollMotion, setScrollMotion] = useState({ p: 0, eyeX: 0, eyeY: 0, rot: 0 });
   const [recentExplorers, setRecentExplorers] = useState<RecentExplorer[]>(() => {
     try {
@@ -135,6 +145,102 @@ export default function App() {
     (acc[item.group] ??= []).push(item);
     return acc;
   }, {});
+
+  // Auto-download personalized PDF when opened from a printed QR code (?dl=1&a=...&n=...&p=...&deg=...&dt=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('dl') !== '1') return;
+
+    const assignmentId = params.get('a')?.trim() ?? '';
+    const matched = ASSIGNMENTS.find((item) => item.id === assignmentId);
+    if (!matched) {
+      setQrDownload({
+        status: 'error',
+        assignmentTitle: 'Unknown assignment',
+        filename: '',
+        error: 'The QR code assignment ID could not be found.',
+      });
+      return;
+    }
+
+    const rawName = (params.get('n') ?? '').trim();
+    const rawPid = (params.get('p') ?? '').trim();
+    const rawDeg = (params.get('deg') ?? '').trim();
+    const rawDate = (params.get('dt') ?? '').trim();
+
+    const matchedDegree = DEGREE_OPTIONS.find(
+      (opt) => opt.key === rawDeg || opt.fullLabel === rawDeg,
+    );
+    const resolvedDegree = matchedDegree ? matchedDegree.fullLabel : rawDeg || DEFAULT_DEGREE;
+    const resolvedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+      ? formatDate(rawDate, matched.date)
+      : rawDate || matched.date;
+
+    setCourse(matched.course);
+    setSelectedIds([matched.id]);
+    if (rawName) setName(rawName);
+    if (rawPid) setPid(rawPid);
+    setDegree(resolvedDegree);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) setDate(rawDate);
+
+    if (!rawName || !rawPid) {
+      setQrDownload({
+        status: 'error',
+        assignmentTitle: matched.shortTitle,
+        filename: '',
+        error: 'The QR code is missing student name or PID details.',
+      });
+      return;
+    }
+
+    const shortSlug = matched.id.replace(/[^a-zA-Z0-9]+/g, '-');
+    const filename = `Assignment-${matched.course}-${shortSlug}-${fileStem(rawName)}.pdf`;
+    let cancelled = false;
+    let createdUrl = '';
+
+    setQrDownload({
+      status: 'preparing',
+      assignmentTitle: matched.shortTitle,
+      filename,
+    });
+
+    generatePersonalizedPdf(matched, {
+      name: rawName,
+      pid: rawPid,
+      date: resolvedDate,
+      degree: resolvedDegree,
+    })
+      .then((blob) => {
+        if (cancelled) return;
+        createdUrl = URL.createObjectURL(blob);
+        setQrDownload({
+          status: 'ready',
+          assignmentTitle: matched.shortTitle,
+          filename,
+          blobUrl: createdUrl,
+        });
+        const link = document.createElement('a');
+        link.href = createdUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      })
+      .catch((cause) => {
+        if (cancelled) return;
+        setQrDownload({
+          status: 'error',
+          assignmentTitle: matched.shortTitle,
+          filename,
+          error: cause instanceof Error ? cause.message : 'Could not generate PDF from QR link.',
+        });
+      });
+
+    return () => {
+      cancelled = true;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, []);
 
   // Load real users from Google Apps Script on mount
   useEffect(() => {
@@ -399,6 +505,64 @@ export default function App() {
         </nav>
 
         <main>
+          {qrDownload && (
+            <section
+              className="panel fade-slide-in"
+              style={{
+                marginTop: '18px',
+                padding: '16px 20px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+              aria-live="polite"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                {qrDownload.status === 'preparing' && <Loader2 size={18} className="spin" />}
+                {qrDownload.status === 'ready' && <CheckCircle2 size={18} />}
+                {qrDownload.status === 'error' && <AlertTriangle size={18} />}
+                <div>
+                  <strong>
+                    {qrDownload.status === 'preparing' && `Preparing ${qrDownload.assignmentTitle}…`}
+                    {qrDownload.status === 'ready' && `Your PDF is ready: ${qrDownload.filename}`}
+                    {qrDownload.status === 'error' && 'QR Download Issue'}
+                  </strong>
+                  <div style={{ fontSize: '0.88rem', opacity: 0.8 }}>
+                    {qrDownload.status === 'preparing' &&
+                      'Generating your personalized PDF soft copy automatically.'}
+                    {qrDownload.status === 'ready' &&
+                      'If your mobile browser blocked automatic download, tap Download PDF.'}
+                    {qrDownload.status === 'error' && qrDownload.error}
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {qrDownload.status === 'ready' && qrDownload.blobUrl && (
+                  <a
+                    href={qrDownload.blobUrl}
+                    download={qrDownload.filename}
+                    className="btn btn-primary"
+                  >
+                    <Download size={16} /> Download PDF
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Dismiss QR download banner"
+                  onClick={() => {
+                    if (qrDownload.blobUrl) URL.revokeObjectURL(qrDownload.blobUrl);
+                    setQrDownload(null);
+                  }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </section>
+          )}
+
           <section className="hero" id="top">
             <div className="hero-copy reveal" style={staggerStyle(0)}>
               <span className="hero-badge">
