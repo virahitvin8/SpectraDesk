@@ -1,5 +1,5 @@
 export type CourseKey = 'RGIS803' | 'RGIS804';
-export type DegreeKey = 'M.Sc.' | 'M.Tech.';
+export type DegreeKey = 'M.Sc.' | 'M.Tech.' | 'Ph.D.';
 
 export interface DegreeOption {
   key: DegreeKey;
@@ -17,6 +17,11 @@ export const DEGREE_OPTIONS: DegreeOption[] = [
     key: 'M.Tech.',
     shortLabel: 'M.Tech.',
     fullLabel: 'M.Tech. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
+  },
+  {
+    key: 'Ph.D.',
+    shortLabel: 'Ph.D.',
+    fullLabel: 'Ph.D. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
   },
 ];
 

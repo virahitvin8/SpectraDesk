@@ -30,6 +30,7 @@ import {
   formatDate,
   type AssignmentTopic,
   type CourseKey,
+  type DegreeKey,
 } from './catalog';
 import { generatePersonalizedPdf, PAGE_STYLES } from './pdfGenerator';
 import { PageStylePreview } from './components/PageStylePreview';
@@ -113,7 +114,11 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [styleByAssignment, setStyleByAssignment] = useState<Record<string, string>>({});
   const [previewIndex, setPreviewIndex] = useState(0);
+  const [degreeKey, setDegreeKey] = useState<DegreeKey>('M.Sc.');
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
+  const [phdCourseName, setPhdCourseName] = useState<string>(
+    'M.Tech. Remote Sensing and GIS (2nd Year, IIIrd Sem)',
+  );
   const [name, setName] = useState('');
   const [pid, setPid] = useState('');
   const [date, setDate] = useState('');
@@ -147,10 +152,12 @@ export default function App() {
   const trimmedName = name.trim();
   const trimmedPid = pid.trim().toUpperCase();
   const trimmedEmail = recipientEmail.trim();
+  const effectiveDegree = degreeKey === 'Ph.D.' ? phdCourseName.trim() : degree;
   const ready =
     trimmedName.length >= 2 &&
     trimmedPid.length >= 2 &&
     trimmedEmail.includes('@') &&
+    (degreeKey !== 'Ph.D.' || phdCourseName.trim().length >= 2) &&
     consent &&
     selectedAssignments.length > 0;
   const emailConfigured = isEmailDeliveryConfigured();
@@ -188,7 +195,16 @@ export default function App() {
     setSelectedIds([matched.id]);
     if (rawName) setName(rawName);
     if (rawPid) setPid(rawPid);
-    setDegree(resolvedDegree);
+    if (matchedDegree) {
+      setDegreeKey(matchedDegree.key);
+      setDegree(matchedDegree.fullLabel);
+    } else if (rawDeg) {
+      setDegreeKey('Ph.D.');
+      setPhdCourseName(rawDeg);
+    } else {
+      setDegreeKey('M.Sc.');
+      setDegree(DEFAULT_DEGREE);
+    }
     if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) setDate(rawDate);
 
     if (!rawName || !rawPid) {
@@ -356,7 +372,7 @@ export default function App() {
       name: trimmedName,
       pid: trimmedPid,
       date: itemDate,
-      degree,
+      degree: effectiveDegree,
     };
     const blob = await generatePersonalizedPdf(
       item,
@@ -383,7 +399,7 @@ export default function App() {
         const result = await sendAssignmentEmail({
           studentName: trimmedName,
           pid: trimmedPid,
-          degree,
+          degree: effectiveDegree,
           course: itemCourse.fullLabel,
           assignment: item.title,
           attachmentType: 'PDF',
@@ -775,7 +791,7 @@ export default function App() {
                     </span>
                     <div className="segmented" role="group" aria-label="Degree programme">
                       {DEGREE_OPTIONS.map((opt) => {
-                        const active = degree === opt.fullLabel;
+                        const active = degreeKey === opt.key;
                         return (
                           <button
                             key={opt.key}
@@ -784,6 +800,7 @@ export default function App() {
                             aria-pressed={active}
                             onPointerMove={handleSnakePointerMove}
                             onClick={() => {
+                              setDegreeKey(opt.key);
                               setDegree(opt.fullLabel);
                               clearOutputs();
                             }}
@@ -793,8 +810,25 @@ export default function App() {
                         );
                       })}
                     </div>
-                    <small className="field-note">{degree}</small>
+                    <small className="field-note">{effectiveDegree || 'Enter Ph.D. programme / course name below'}</small>
                   </div>
+
+                  {degreeKey === 'Ph.D.' && (
+                    <label className="field">
+                      <span>Ph.D. Course / Programme Name</span>
+                      <input
+                        type="text"
+                        required
+                        maxLength={120}
+                        placeholder="e.g. M.Tech. Remote Sensing and GIS (2nd Year, IIIrd Sem)"
+                        value={phdCourseName}
+                        onChange={(event) => {
+                          setPhdCourseName(event.target.value);
+                          clearOutputs();
+                        }}
+                      />
+                    </label>
+                  )}
 
                   <label className="field">
                     <span>Full name</span>
