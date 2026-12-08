@@ -1,4 +1,4 @@
-import { PDFDocument, PDFImage, PDFPage, StandardFonts, degrees, rgb, PDFFont, RGB } from 'pdf-lib';
+import { PDFDocument, PDFImage, PDFPage, StandardFonts, rgb, PDFFont, RGB } from 'pdf-lib';
 import QRCode from 'qrcode';
 import { AssignmentTopic, COURSES, DEGREE_OPTIONS, UNIVERSITY, assetUrl } from './catalog';
 
@@ -440,52 +440,15 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
   });
 }
 
-function drawOrnamentalCorners(page: PDFPage, ornamentImg: PDFImage): void {
-  const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
-  const m = BORDER_INSET + 2;
-  const sz = 38;
-  const opacity = 0.72;
-  // Top-Left
-  page.drawImage(ornamentImg, { x: ox + m, y: oy + H - m - sz, width: sz, height: sz, opacity });
-  // Top-Right
-  page.drawImage(ornamentImg, {
-    x: ox + W - m - sz,
-    y: oy + H - m,
-    width: sz,
-    height: sz,
-    rotate: degrees(-90),
-    opacity,
-  });
-  // Bottom-Right
-  page.drawImage(ornamentImg, {
-    x: ox + W - m,
-    y: oy + m + sz,
-    width: sz,
-    height: sz,
-    rotate: degrees(180),
-    opacity,
-  });
-  // Bottom-Left
-  page.drawImage(ornamentImg, {
-    x: ox + m + sz,
-    y: oy + m,
-    width: sz,
-    height: sz,
-    rotate: degrees(90),
-    opacity,
-  });
-}
-
 function drawPageDecorations(
   page: PDFPage,
   style: PageStyle,
-  ornamentImg: PDFImage | null = null,
 ): void {
   const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
   const { primary, secondary } = style;
   const m = BORDER_INSET;
 
-  // Clean double-rectangle outer frame matching the PNG page border preview
+  // Clean double-rectangle outer frame with matching inside shade
   page.drawRectangle({
     x: ox + m,
     y: oy + m,
@@ -502,10 +465,6 @@ function drawPageDecorations(
     borderColor: secondary,
     borderWidth: 0.75,
   });
-
-  if (ornamentImg) {
-    drawOrnamentalCorners(page, ornamentImg);
-  }
 }
 
 /** Replace characters outside WinAnsi so StandardFonts never throws. */
@@ -879,7 +838,7 @@ export async function generatePersonalizedPdf(
   });
 
   // Apply chosen page style (CropBox-safe double-line frame) to Page 1
-  drawPageDecorations(page, style, null);
+  drawPageDecorations(page, style);
 
   // 8. Append the untouched body pages, replacing the original cover page,
   // and apply the same matching inside shade + border decorations across all body pages.
@@ -889,7 +848,7 @@ export async function generatePersonalizedPdf(
     const copied = await pdf.copyPages(sourceDoc, bodyIndices);
     for (const p of copied) {
       drawPageTint(p, style);
-      drawPageDecorations(p, style, null);
+      drawPageDecorations(p, style);
       pdf.addPage(p);
     }
   }
