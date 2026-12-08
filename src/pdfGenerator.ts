@@ -9,7 +9,7 @@ export interface StudentDetails {
   degree?: string;
 }
 
-type BorderKind =
+export type BorderKind =
   | 'double-diamond'
   | 'ornate-bracket'
   | 'stepped-deco'
@@ -19,7 +19,7 @@ type BorderKind =
   | 'ribbon-polygon'
   | 'mat-dashed-inner';
 
-type HeaderFooterKind =
+export type HeaderFooterKind =
   | 'rule-with-diamond'
   | 'double-rule'
   | 'dashed-rule'
@@ -27,194 +27,257 @@ type HeaderFooterKind =
   | 'split-bar'
   | 'minimal-line';
 
-interface PageStyle {
+export interface PageStyle {
   id: string;
+  label: string;
   borderKind: BorderKind;
   headerFooterKind: HeaderFooterKind;
   primary: RGB;
   secondary: RGB;
+  primaryHex: string;
+  secondaryHex: string;
   boxBg: RGB;
   boxBorder: RGB;
 }
 
-const PAGE_STYLES: PageStyle[] = [
+export const PAGE_STYLES: PageStyle[] = [
   {
     id: 'navy-double-diamond',
+    label: 'Navy · Double Diamond',
     borderKind: 'double-diamond',
     headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.086, 0.227, 0.42), // Navy
+    primary: rgb(0.086, 0.227, 0.42),
     secondary: rgb(0.38, 0.53, 0.72),
+    primaryHex: '#163A6B',
+    secondaryHex: '#6187B8',
     boxBg: rgb(0.965, 0.978, 0.995),
     boxBorder: rgb(0.76, 0.82, 0.9),
   },
   {
     id: 'royal-purple-ornate',
+    label: 'Royal Purple · Ornate Bracket',
     borderKind: 'ornate-bracket',
     headerFooterKind: 'double-rule',
-    primary: rgb(0.35, 0.14, 0.56), // Royal Purple
+    primary: rgb(0.35, 0.14, 0.56),
     secondary: rgb(0.62, 0.46, 0.78),
+    primaryHex: '#59248F',
+    secondaryHex: '#9E75C7',
     boxBg: rgb(0.98, 0.966, 0.994),
     boxBorder: rgb(0.83, 0.75, 0.91),
   },
   {
     id: 'emerald-stepped-deco',
+    label: 'Emerald · Stepped Deco',
     borderKind: 'stepped-deco',
     headerFooterKind: 'centered-tick',
-    primary: rgb(0.055, 0.41, 0.31), // Emerald
+    primary: rgb(0.055, 0.41, 0.31),
     secondary: rgb(0.38, 0.67, 0.57),
+    primaryHex: '#0E694F',
+    secondaryHex: '#61AB91',
     boxBg: rgb(0.96, 0.988, 0.978),
     boxBorder: rgb(0.72, 0.86, 0.8),
   },
   {
     id: 'burgundy-triple-academic',
+    label: 'Burgundy · Triple Academic',
     borderKind: 'triple-academic',
     headerFooterKind: 'split-bar',
-    primary: rgb(0.51, 0.11, 0.17), // Burgundy
+    primary: rgb(0.51, 0.11, 0.17),
     secondary: rgb(0.75, 0.46, 0.51),
+    primaryHex: '#821C2B',
+    secondaryHex: '#BF7582',
     boxBg: rgb(0.992, 0.97, 0.972),
     boxBorder: rgb(0.88, 0.76, 0.78),
   },
   {
     id: 'teal-bevel-frame',
+    label: 'Teal · Bevel Frame',
     borderKind: 'bevel-frame',
     headerFooterKind: 'minimal-line',
-    primary: rgb(0.05, 0.39, 0.45), // Teal
+    primary: rgb(0.05, 0.39, 0.45),
     secondary: rgb(0.41, 0.69, 0.74),
+    primaryHex: '#0D6373',
+    secondaryHex: '#69B0BD',
     boxBg: rgb(0.96, 0.986, 0.99),
     boxBorder: rgb(0.73, 0.86, 0.89),
   },
   {
     id: 'indigo-architect',
+    label: 'Indigo · Architect Frame',
     borderKind: 'architect-frame',
     headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.2, 0.21, 0.52), // Indigo
+    primary: rgb(0.2, 0.21, 0.52),
     secondary: rgb(0.51, 0.53, 0.78),
+    primaryHex: '#333685',
+    secondaryHex: '#8287C7',
     boxBg: rgb(0.968, 0.97, 0.995),
     boxBorder: rgb(0.78, 0.8, 0.91),
   },
   {
     id: 'forest-ribbon-polygon',
+    label: 'Forest · Ribbon Polygon',
     borderKind: 'ribbon-polygon',
     headerFooterKind: 'double-rule',
-    primary: rgb(0.13, 0.35, 0.19), // Forest
+    primary: rgb(0.13, 0.35, 0.19),
     secondary: rgb(0.47, 0.66, 0.52),
+    primaryHex: '#215930',
+    secondaryHex: '#78A885',
     boxBg: rgb(0.966, 0.986, 0.97),
     boxBorder: rgb(0.76, 0.86, 0.78),
   },
   {
     id: 'plum-mat-dashed',
+    label: 'Plum · Dashed Mat',
     borderKind: 'mat-dashed-inner',
     headerFooterKind: 'dashed-rule',
-    primary: rgb(0.38, 0.17, 0.44), // Plum
+    primary: rgb(0.38, 0.17, 0.44),
     secondary: rgb(0.66, 0.5, 0.72),
+    primaryHex: '#612B70',
+    secondaryHex: '#A880B8',
     boxBg: rgb(0.984, 0.968, 0.99),
     boxBorder: rgb(0.85, 0.77, 0.89),
   },
   {
     id: 'terracotta-double-diamond',
+    label: 'Terracotta · Double Diamond',
     borderKind: 'double-diamond',
     headerFooterKind: 'centered-tick',
-    primary: rgb(0.62, 0.25, 0.15), // Terracotta
+    primary: rgb(0.62, 0.25, 0.15),
     secondary: rgb(0.82, 0.54, 0.45),
+    primaryHex: '#9E4026',
+    secondaryHex: '#D18A73',
     boxBg: rgb(0.992, 0.974, 0.966),
     boxBorder: rgb(0.9, 0.79, 0.74),
   },
   {
     id: 'cobalt-ornate-bracket',
+    label: 'Cobalt · Ornate Bracket',
     borderKind: 'ornate-bracket',
     headerFooterKind: 'split-bar',
-    primary: rgb(0.11, 0.32, 0.65), // Cobalt
+    primary: rgb(0.11, 0.32, 0.65),
     secondary: rgb(0.48, 0.65, 0.88),
+    primaryHex: '#1C52A6',
+    secondaryHex: '#7AA6E0',
     boxBg: rgb(0.964, 0.978, 0.996),
     boxBorder: rgb(0.76, 0.84, 0.94),
   },
   {
     id: 'wine-stepped-deco',
+    label: 'Wine · Stepped Deco',
     borderKind: 'stepped-deco',
     headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.45, 0.12, 0.25), // Wine
+    primary: rgb(0.45, 0.12, 0.25),
     secondary: rgb(0.73, 0.49, 0.58),
+    primaryHex: '#731F40',
+    secondaryHex: '#BA7D94',
     boxBg: rgb(0.99, 0.97, 0.978),
     boxBorder: rgb(0.87, 0.76, 0.81),
   },
   {
     id: 'bronze-triple-academic',
+    label: 'Bronze · Triple Academic',
     borderKind: 'triple-academic',
     headerFooterKind: 'double-rule',
-    primary: rgb(0.46, 0.31, 0.14), // Bronze
+    primary: rgb(0.46, 0.31, 0.14),
     secondary: rgb(0.73, 0.6, 0.45),
+    primaryHex: '#754F24',
+    secondaryHex: '#BA9973',
     boxBg: rgb(0.99, 0.982, 0.966),
     boxBorder: rgb(0.87, 0.81, 0.72),
   },
   {
     id: 'sapphire-bevel-frame',
+    label: 'Sapphire · Bevel Frame',
     borderKind: 'bevel-frame',
     headerFooterKind: 'centered-tick',
-    primary: rgb(0.1, 0.27, 0.54), // Sapphire
+    primary: rgb(0.1, 0.27, 0.54),
     secondary: rgb(0.46, 0.61, 0.83),
+    primaryHex: '#1A458A',
+    secondaryHex: '#759CD4',
     boxBg: rgb(0.964, 0.976, 0.995),
     boxBorder: rgb(0.76, 0.82, 0.92),
   },
   {
     id: 'charcoal-architect',
+    label: 'Charcoal · Architect Frame',
     borderKind: 'architect-frame',
     headerFooterKind: 'minimal-line',
-    primary: rgb(0.18, 0.2, 0.23), // Charcoal
+    primary: rgb(0.18, 0.2, 0.23),
     secondary: rgb(0.52, 0.55, 0.59),
+    primaryHex: '#2E333B',
+    secondaryHex: '#858C96',
     boxBg: rgb(0.972, 0.974, 0.977),
     boxBorder: rgb(0.8, 0.81, 0.83),
   },
   {
     id: 'maroon-ribbon-polygon',
+    label: 'Maroon · Ribbon Polygon',
     borderKind: 'ribbon-polygon',
     headerFooterKind: 'split-bar',
-    primary: rgb(0.47, 0.09, 0.12), // Maroon
+    primary: rgb(0.47, 0.09, 0.12),
     secondary: rgb(0.72, 0.44, 0.47),
+    primaryHex: '#78171F',
+    secondaryHex: '#B87078',
     boxBg: rgb(0.992, 0.969, 0.97),
     boxBorder: rgb(0.88, 0.75, 0.76),
   },
   {
     id: 'jade-mat-dashed',
+    label: 'Jade · Dashed Mat',
     borderKind: 'mat-dashed-inner',
     headerFooterKind: 'dashed-rule',
-    primary: rgb(0.07, 0.36, 0.34), // Jade
+    primary: rgb(0.07, 0.36, 0.34),
     secondary: rgb(0.44, 0.66, 0.64),
+    primaryHex: '#125C57',
+    secondaryHex: '#70A8A3',
     boxBg: rgb(0.962, 0.986, 0.984),
     boxBorder: rgb(0.74, 0.85, 0.84),
   },
   {
     id: 'slate-blue-double-diamond',
+    label: 'Slate Blue · Double Diamond',
     borderKind: 'double-diamond',
     headerFooterKind: 'double-rule',
-    primary: rgb(0.22, 0.31, 0.42), // Slate Blue
+    primary: rgb(0.22, 0.31, 0.42),
     secondary: rgb(0.54, 0.63, 0.73),
+    primaryHex: '#384F6B',
+    secondaryHex: '#8AA1BA',
     boxBg: rgb(0.968, 0.977, 0.988),
     boxBorder: rgb(0.78, 0.83, 0.89),
   },
   {
     id: 'crimson-ornate-bracket',
+    label: 'Crimson · Ornate Bracket',
     borderKind: 'ornate-bracket',
     headerFooterKind: 'rule-with-diamond',
-    primary: rgb(0.6, 0.12, 0.16), // Crimson
+    primary: rgb(0.6, 0.12, 0.16),
     secondary: rgb(0.8, 0.47, 0.5),
+    primaryHex: '#991F29',
+    secondaryHex: '#CC7880',
     boxBg: rgb(0.994, 0.971, 0.973),
     boxBorder: rgb(0.89, 0.76, 0.78),
   },
   {
     id: 'olive-stepped-deco',
+    label: 'Olive · Stepped Deco',
     borderKind: 'stepped-deco',
     headerFooterKind: 'dashed-rule',
-    primary: rgb(0.32, 0.39, 0.16), // Olive
+    primary: rgb(0.32, 0.39, 0.16),
     secondary: rgb(0.61, 0.67, 0.47),
+    primaryHex: '#526329',
+    secondaryHex: '#9CAB78',
     boxBg: rgb(0.98, 0.986, 0.964),
     boxBorder: rgb(0.83, 0.86, 0.74),
   },
   {
     id: 'midnight-triple-academic',
+    label: 'Midnight · Triple Academic',
     borderKind: 'triple-academic',
     headerFooterKind: 'minimal-line',
-    primary: rgb(0.07, 0.16, 0.31), // Midnight
+    primary: rgb(0.07, 0.16, 0.31),
     secondary: rgb(0.42, 0.52, 0.67),
+    primaryHex: '#12294F',
+    secondaryHex: '#6B85AB',
     boxBg: rgb(0.966, 0.976, 0.991),
     boxBorder: rgb(0.76, 0.81, 0.89),
   },
@@ -232,6 +295,60 @@ function drawDiamond(
   page.drawSvgPath(
     `M ${cx} ${cy + r} L ${cx + r} ${cy} L ${cx} ${cy - r} L ${cx - r} ${cy} Z`,
     { color },
+  );
+}
+
+function drawParallelCornerTicks(
+  page: PDFPage,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: RGB,
+  len = 8,
+  thickness = 0.7,
+  opacity = 0.65,
+): void {
+  const corners: Array<[number, number, number, number]> = [
+    [x, y, 1, 1],
+    [x + w, y, -1, 1],
+    [x, y + h, 1, -1],
+    [x + w, y + h, -1, -1],
+  ];
+  for (const [cx, cy, dx, dy] of corners) {
+    page.drawLine({
+      start: { x: cx, y: cy },
+      end: { x: cx + dx * len, y: cy },
+      thickness,
+      color,
+      opacity,
+    });
+    page.drawLine({
+      start: { x: cx, y: cy },
+      end: { x: cx, y: cy + dy * len },
+      thickness,
+      color,
+      opacity,
+    });
+  }
+}
+
+/**
+ * Draw subtle parallel inner margin corner ticks on all pages (complementary to the main outer border).
+ */
+function drawParallelInnerMarginAccents(page: PDFPage, style: PageStyle): void {
+  const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
+  const innerInset = BORDER_INSET + 14;
+  drawParallelCornerTicks(
+    page,
+    ox + innerInset,
+    oy + innerInset,
+    W - innerInset * 2,
+    H - innerInset * 2,
+    style.secondary,
+    10,
+    0.55,
+    0.5,
   );
 }
 
@@ -643,6 +760,9 @@ function drawPageDecorations(page: PDFPage, style: PageStyle): void {
       }
     }
   }
+
+  // Complementary parallel inner margin accents
+  drawParallelInnerMarginAccents(page, style);
 }
 
 /** Replace characters outside WinAnsi so StandardFonts never throws. */
@@ -765,6 +885,18 @@ function drawFinalPageSealQr(
   // Crisp white quiet-zone backing inside the logo seal so phone cameras scan reliably
   const qrBoxSize = 34;
   const qrSize = 30;
+  // Parallel outer frame around the seal
+  drawParallelCornerTicks(
+    page,
+    sealX - 4,
+    sealY - 4,
+    sealW + 8,
+    sealH + 8,
+    style.secondary,
+    7,
+    0.65,
+    0.75,
+  );
   page.drawRectangle({
     x: centerX - qrBoxSize / 2,
     y: centerY - qrBoxSize / 2,
@@ -818,6 +950,7 @@ function drawFinalPageSealQr(
 export async function generatePersonalizedPdf(
   assignment: AssignmentTopic,
   student: StudentDetails,
+  styleId?: string,
 ): Promise<Blob> {
   const course = COURSES[assignment.course];
   const pdf = await PDFDocument.create();
@@ -831,7 +964,9 @@ export async function generatePersonalizedPdf(
   assertEncodable(regular, pid);
   assertEncodable(regular, degreeText);
 
-  const style = PAGE_STYLES[Math.floor(Math.random() * PAGE_STYLES.length)];
+  const style =
+    (styleId ? PAGE_STYLES.find((s) => s.id === styleId) : undefined) ??
+    PAGE_STYLES[Math.floor(Math.random() * PAGE_STYLES.length)];
 
   // Load the assignment first so the new cover matches the body page size
   // (SHUATS RGIS 803 files are A4, while RGIS 804 files are US Letter).
@@ -882,9 +1017,23 @@ export async function generatePersonalizedPdf(
     logoImg = await pdf.embedPng(logoBytes);
     const logoW = 114;
     const logoH = (logoImg.height / logoImg.width) * logoW;
+    const logoX = (W - logoW) / 2;
+    const logoY = cursorY - logoH;
+    // Complementary parallel inner vector frame around the SHUATS logo
+    drawParallelCornerTicks(
+      page,
+      logoX - 8,
+      logoY - 6,
+      logoW + 16,
+      logoH + 12,
+      style.secondary,
+      9,
+      0.7,
+      0.7,
+    );
     page.drawImage(logoImg, {
-      x: (W - logoW) / 2,
-      y: cursorY - logoH,
+      x: logoX,
+      y: logoY,
       width: logoW,
       height: logoH,
     });
@@ -932,6 +1081,18 @@ export async function generatePersonalizedPdf(
     borderWidth: 1.1,
     color: style.boxBg,
   });
+  // Parallel complementary inner vector frame around Submitted By/To box
+  drawParallelCornerTicks(
+    page,
+    boxX - 4,
+    boxY - 4,
+    boxW + 8,
+    boxH + 8,
+    style.secondary,
+    10,
+    0.75,
+    0.75,
+  );
   page.drawLine({
     start: { x: boxX + boxW / 2, y: boxY },
     end: { x: boxX + boxW / 2, y: boxY + boxH },

@@ -31,7 +31,8 @@ import {
   type AssignmentTopic,
   type CourseKey,
 } from './catalog';
-import { generatePersonalizedPdf } from './pdfGenerator';
+import { generatePersonalizedPdf, PAGE_STYLES } from './pdfGenerator';
+import { PageStylePreview } from './components/PageStylePreview';
 import {
   getEmailWebhookUrl,
   isEmailDeliveryConfigured,
@@ -93,6 +94,8 @@ export default function App() {
     RGIS804: false,
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [styleByAssignment, setStyleByAssignment] = useState<Record<string, string>>({});
+  const [previewIndex, setPreviewIndex] = useState(0);
   const [degree, setDegree] = useState<string>(DEFAULT_DEGREE);
   const [name, setName] = useState('');
   const [pid, setPid] = useState('');
@@ -256,19 +259,48 @@ export default function App() {
     setError('');
   }
 
+  function pickRandomStyleId(excludeId?: string): string {
+    const candidates = excludeId
+      ? PAGE_STYLES.filter((s) => s.id !== excludeId)
+      : PAGE_STYLES;
+    const pool = candidates.length > 0 ? candidates : PAGE_STYLES;
+    return pool[Math.floor(Math.random() * pool.length)].id;
+  }
+
+  function ensureStyleForAssignment(id: string) {
+    setStyleByAssignment((prev) =>
+      prev[id] ? prev : { ...prev, [id]: pickRandomStyleId() },
+    );
+  }
+
+  function refreshStyleForAssignment(id: string) {
+    setStyleByAssignment((prev) => ({
+      ...prev,
+      [id]: pickRandomStyleId(prev[id]),
+    }));
+  }
+
   function toggleCourse(key: CourseKey) {
     setOpenCourses((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   function toggleAssignment(id: string) {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      ensureStyleForAssignment(id);
+      return [...prev, id];
+    });
     clearOutputs();
   }
 
   function removeAssignment(id: string) {
-    setSelectedIds((prev) => prev.filter((item) => item !== id));
+    setSelectedIds((prev) => {
+      const next = prev.filter((item) => item !== id);
+      setPreviewIndex((idx) => Math.max(0, Math.min(idx, next.length - 1)));
+      return next;
+    });
     clearOutputs();
   }
 
@@ -282,7 +314,11 @@ export default function App() {
       date: itemDate,
       degree,
     };
-    const blob = await generatePersonalizedPdf(item, details);
+    const blob = await generatePersonalizedPdf(
+      item,
+      details,
+      styleByAssignment[item.id],
+    );
     const shortSlug = item.id.replace(/[^a-zA-Z0-9]+/g, '-');
     const filename = `Assignment-${item.course}-${shortSlug}-${fileStem(trimmedName)}.pdf`;
     return { blob, filename };
@@ -674,6 +710,15 @@ export default function App() {
                   )}
                 </div>
 
+                <PageStylePreview
+                  assignments={selectedAssignments}
+                  activeIndex={previewIndex}
+                  onChangeIndex={setPreviewIndex}
+                  styleByAssignment={styleByAssignment}
+                  onRefreshStyle={refreshStyleForAssignment}
+                  onPointerMove={handleSnakePointerMove}
+                />
+
                 <form onSubmit={onSubmit} className="form-fields">
                   <div className="field">
                     <span>Degree programme</span>
@@ -890,6 +935,8 @@ export default function App() {
                   onPointerMove={handleSnakePointerMove}
                   onClick={() => {
                     setSelectedIds([]);
+                    setStyleByAssignment({});
+                    setPreviewIndex(0);
                     setEmailResult(null);
                     setError('');
                     setStep('home');
