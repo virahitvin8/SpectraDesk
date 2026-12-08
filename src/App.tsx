@@ -116,7 +116,7 @@ export default function App() {
 
   const displayDate = formatDate(date, selectedAssignments[0]?.date ?? 'December 2026');
   const trimmedName = name.trim();
-  const trimmedPid = pid.trim();
+  const trimmedPid = pid.trim().toUpperCase();
   const trimmedEmail = recipientEmail.trim();
   const ready =
     trimmedName.length >= 2 &&
@@ -144,7 +144,7 @@ export default function App() {
     }
 
     const rawName = (params.get('n') ?? '').trim();
-    const rawPid = (params.get('p') ?? '').trim();
+    const rawPid = (params.get('p') ?? '').trim().toUpperCase();
     const rawDeg = (params.get('deg') ?? '').trim();
     const rawDate = (params.get('dt') ?? '').trim();
 
@@ -703,10 +703,11 @@ export default function App() {
                       type="text"
                       required
                       maxLength={40}
+                      autoCapitalize="characters"
                       placeholder="e.g. 25MSRSGIS001"
                       value={pid}
                       onChange={(event) => {
-                        setPid(event.target.value);
+                        setPid(event.target.value.toUpperCase());
                         clearOutputs();
                       }}
                     />
