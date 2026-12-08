@@ -878,22 +878,8 @@ export async function generatePersonalizedPdf(
     color: slate,
   });
 
-  // Load optional ornamental corner PNG if configured for this style
-  let ornamentImg: PDFImage | null = null;
-  if (style.ornament) {
-    try {
-      const ornBytes = await fetch(assetUrl(`borders/${style.ornament}.png`)).then((r) => {
-        if (!r.ok) throw new Error('ornament');
-        return r.arrayBuffer();
-      });
-      ornamentImg = await pdf.embedPng(ornBytes);
-    } catch {
-      ornamentImg = null;
-    }
-  }
-
-  // Apply chosen page style (CropBox-safe double-line frame + PNG corner borders) to Page 1
-  drawPageDecorations(page, style, ornamentImg);
+  // Apply chosen page style (CropBox-safe double-line frame) to Page 1
+  drawPageDecorations(page, style, null);
 
   // 8. Append the untouched body pages, replacing the original cover page,
   // and apply the same matching inside shade + border decorations across all body pages.
@@ -903,7 +889,7 @@ export async function generatePersonalizedPdf(
     const copied = await pdf.copyPages(sourceDoc, bodyIndices);
     for (const p of copied) {
       drawPageTint(p, style);
-      drawPageDecorations(p, style, ornamentImg);
+      drawPageDecorations(p, style, null);
       pdf.addPage(p);
     }
   }

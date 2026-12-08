@@ -131,57 +131,6 @@ export function PageStylePreview({
             {/* Main outer border */}
             {renderMiniBorder(style, svgW, svgH)}
 
-            {/* PNG page border as main border (matching public/borders/border-01..23.png) */}
-            {style.pngBorder && (
-              <g opacity={0.92}>
-                <image
-                  href={`./borders/${style.pngBorder}.png`}
-                  x={0}
-                  y={0}
-                  width={svgW}
-                  height={svgH}
-                  preserveAspectRatio="none"
-                />
-              </g>
-            )}
-
-            {/* Ornamental PNG corner borders (matching public/borders/border-01..23.png) */}
-            {style.ornament && (
-              <g opacity={0.85}>
-                <image
-                  href={`./borders/${style.ornament}.png`}
-                  x={m + 1}
-                  y={m + 1}
-                  width={26}
-                  height={26}
-                />
-                <image
-                  href={`./borders/${style.ornament}.png`}
-                  x={0}
-                  y={0}
-                  width={26}
-                  height={26}
-                  transform={`translate(${svgW - m - 1}, ${m + 1}) scale(-1, 1)`}
-                />
-                <image
-                  href={`./borders/${style.ornament}.png`}
-                  x={0}
-                  y={0}
-                  width={26}
-                  height={26}
-                  transform={`translate(${m + 1}, ${svgH - m - 1}) scale(1, -1)`}
-                />
-                <image
-                  href={`./borders/${style.ornament}.png`}
-                  x={0}
-                  y={0}
-                  width={26}
-                  height={26}
-                  transform={`translate(${svgW - m - 1}, ${svgH - m - 1}) scale(-1, -1)`}
-                />
-              </g>
-            )}
-
           </svg>
         </div>
 
