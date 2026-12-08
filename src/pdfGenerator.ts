@@ -818,14 +818,14 @@ async function embedQrPng(
 
 function drawSubtleCornerQr(page: PDFPage, qrImg: PDFImage): void {
   const { width: W } = page.getSize();
-  // Invisible QR: use very small size and low opacity, placed in the logo area
-  const size = 12;
+  // Invisible QR: small size and ultra-low opacity embedded in the corner margin
+  const size = 10;
   page.drawImage(qrImg, {
     x: W - 46,
     y: 28,
     width: size,
     height: size,
-    opacity: 0.1,
+    opacity: 0.08,
   });
 }
 
