@@ -131,6 +131,43 @@ export function PageStylePreview({
             {/* Main outer border */}
             {renderMiniBorder(style, svgW, svgH)}
 
+            {/* Compact ornamental PNG corners (matching public/borders/border-01..23.png) */}
+            {style.ornament && (
+              <g opacity={0.88}>
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={m + 1}
+                  y={m + 1}
+                  width={14}
+                  height={14}
+                />
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={0}
+                  y={0}
+                  width={14}
+                  height={14}
+                  transform={`translate(${svgW - m - 1}, ${m + 1}) scale(-1, 1)`}
+                />
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={0}
+                  y={0}
+                  width={14}
+                  height={14}
+                  transform={`translate(${m + 1}, ${svgH - m - 1}) scale(1, -1)`}
+                />
+                <image
+                  href={`./borders/${style.ornament}.png`}
+                  x={0}
+                  y={0}
+                  width={14}
+                  height={14}
+                  transform={`translate(${svgW - m - 1}, ${svgH - m - 1}) scale(-1, -1)`}
+                />
+              </g>
+            )}
+
           </svg>
         </div>
 
