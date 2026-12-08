@@ -35,6 +35,7 @@ export interface PageStyle {
   borderKind: BorderKind;
   headerFooterKind: HeaderFooterKind;
   ornament?: OrnamentKind;
+  pngBorder?: string; // Maps to border-01.png through border-23.png
   primary: RGB;
   secondary: RGB;
   primaryHex: string;
@@ -50,6 +51,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'double-diamond',
     headerFooterKind: 'rule-with-diamond',
     ornament: 'border-01',
+    pngBorder: 'border-01',
     primary: rgb(0.086, 0.227, 0.42),
     secondary: rgb(0.38, 0.53, 0.72),
     primaryHex: '#163A6B',
@@ -63,6 +65,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'ornate-bracket',
     headerFooterKind: 'double-rule',
     ornament: 'border-02',
+    pngBorder: 'border-02',
     primary: rgb(0.35, 0.14, 0.56),
     secondary: rgb(0.62, 0.46, 0.78),
     primaryHex: '#59248F',
@@ -76,6 +79,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'stepped-deco',
     headerFooterKind: 'centered-tick',
     ornament: 'border-03',
+    pngBorder: 'border-03',
     primary: rgb(0.055, 0.41, 0.31),
     secondary: rgb(0.38, 0.67, 0.57),
     primaryHex: '#0E694F',
@@ -89,6 +93,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'triple-academic',
     headerFooterKind: 'split-bar',
     ornament: 'border-04',
+    pngBorder: 'border-04',
     primary: rgb(0.51, 0.11, 0.17),
     secondary: rgb(0.75, 0.46, 0.51),
     primaryHex: '#821C2B',
@@ -102,6 +107,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'bevel-frame',
     headerFooterKind: 'minimal-line',
     ornament: 'border-05',
+    pngBorder: 'border-05',
     primary: rgb(0.05, 0.39, 0.45),
     secondary: rgb(0.41, 0.69, 0.74),
     primaryHex: '#0D6373',
@@ -115,6 +121,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'architect-frame',
     headerFooterKind: 'rule-with-diamond',
     ornament: 'border-06',
+    pngBorder: 'border-06',
     primary: rgb(0.2, 0.21, 0.52),
     secondary: rgb(0.51, 0.53, 0.78),
     primaryHex: '#333685',
@@ -128,6 +135,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'ribbon-polygon',
     headerFooterKind: 'double-rule',
     ornament: 'border-07',
+    pngBorder: 'border-07',
     primary: rgb(0.13, 0.35, 0.19),
     secondary: rgb(0.47, 0.66, 0.52),
     primaryHex: '#215930',
@@ -141,6 +149,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'mat-dashed-inner',
     headerFooterKind: 'dashed-rule',
     ornament: 'border-08',
+    pngBorder: 'border-08',
     primary: rgb(0.38, 0.17, 0.44),
     secondary: rgb(0.66, 0.5, 0.72),
     primaryHex: '#612B70',
@@ -154,6 +163,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'double-diamond',
     headerFooterKind: 'centered-tick',
     ornament: 'border-09',
+    pngBorder: 'border-09',
     primary: rgb(0.62, 0.25, 0.15),
     secondary: rgb(0.82, 0.54, 0.45),
     primaryHex: '#9E4026',
@@ -167,6 +177,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'ornate-bracket',
     headerFooterKind: 'split-bar',
     ornament: 'border-10',
+    pngBorder: 'border-10',
     primary: rgb(0.11, 0.32, 0.65),
     secondary: rgb(0.48, 0.65, 0.88),
     primaryHex: '#1C52A6',
@@ -180,6 +191,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'stepped-deco',
     headerFooterKind: 'rule-with-diamond',
     ornament: 'border-11',
+    pngBorder: 'border-11',
     primary: rgb(0.45, 0.12, 0.25),
     secondary: rgb(0.73, 0.49, 0.58),
     primaryHex: '#731F40',
@@ -193,6 +205,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'triple-academic',
     headerFooterKind: 'double-rule',
     ornament: 'border-12',
+    pngBorder: 'border-12',
     primary: rgb(0.46, 0.31, 0.14),
     secondary: rgb(0.73, 0.6, 0.45),
     primaryHex: '#754F24',
@@ -206,6 +219,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'bevel-frame',
     headerFooterKind: 'centered-tick',
     ornament: 'border-13',
+    pngBorder: 'border-13',
     primary: rgb(0.1, 0.27, 0.54),
     secondary: rgb(0.46, 0.61, 0.83),
     primaryHex: '#1A458A',
@@ -219,6 +233,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'architect-frame',
     headerFooterKind: 'minimal-line',
     ornament: 'border-14',
+    pngBorder: 'border-14',
     primary: rgb(0.18, 0.2, 0.23),
     secondary: rgb(0.52, 0.55, 0.59),
     primaryHex: '#2E333B',
@@ -232,6 +247,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'ribbon-polygon',
     headerFooterKind: 'split-bar',
     ornament: 'border-15',
+    pngBorder: 'border-15',
     primary: rgb(0.47, 0.09, 0.12),
     secondary: rgb(0.72, 0.44, 0.47),
     primaryHex: '#78171F',
@@ -245,6 +261,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'mat-dashed-inner',
     headerFooterKind: 'dashed-rule',
     ornament: 'border-16',
+    pngBorder: 'border-16',
     primary: rgb(0.07, 0.36, 0.34),
     secondary: rgb(0.44, 0.66, 0.64),
     primaryHex: '#125C57',
@@ -258,6 +275,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'double-diamond',
     headerFooterKind: 'double-rule',
     ornament: 'border-17',
+    pngBorder: 'border-17',
     primary: rgb(0.22, 0.31, 0.42),
     secondary: rgb(0.54, 0.63, 0.73),
     primaryHex: '#384F6B',
@@ -271,6 +289,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'ornate-bracket',
     headerFooterKind: 'rule-with-diamond',
     ornament: 'border-18',
+    pngBorder: 'border-18',
     primary: rgb(0.6, 0.12, 0.16),
     secondary: rgb(0.8, 0.47, 0.5),
     primaryHex: '#991F29',
@@ -284,6 +303,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'stepped-deco',
     headerFooterKind: 'dashed-rule',
     ornament: 'border-19',
+    pngBorder: 'border-19',
     primary: rgb(0.32, 0.39, 0.16),
     secondary: rgb(0.61, 0.67, 0.47),
     primaryHex: '#526329',
@@ -297,6 +317,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'triple-academic',
     headerFooterKind: 'minimal-line',
     ornament: 'border-20',
+    pngBorder: 'border-20',
     primary: rgb(0.07, 0.16, 0.31),
     secondary: rgb(0.42, 0.52, 0.67),
     primaryHex: '#12294F',
@@ -310,6 +331,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'double-diamond',
     headerFooterKind: 'minimal-line',
     ornament: 'border-21',
+    pngBorder: 'border-21',
     primary: rgb(0.54, 0.055, 0.23),
     secondary: rgb(0.95, 0.45, 0.71),
     primaryHex: '#8A0E3B',
@@ -323,6 +345,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'triple-academic',
     headerFooterKind: 'double-rule',
     ornament: 'border-22',
+    pngBorder: 'border-22',
     primary: rgb(0.22, 0.26, 0.33),
     secondary: rgb(0.58, 0.64, 0.72),
     primaryHex: '#384254',
@@ -336,6 +359,7 @@ export const PAGE_STYLES: PageStyle[] = [
     borderKind: 'ornate-bracket',
     headerFooterKind: 'split-bar',
     ornament: 'border-23',
+    pngBorder: 'border-23',
     primary: rgb(0.082, 0.196, 0.298),
     secondary: rgb(0.29, 0.761, 0.604),
     primaryHex: '#15324C',
@@ -427,7 +451,7 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
     width: W - m * 2,
     height: H - m * 2,
     color: style.primary,
-    opacity: 0.055,
+    opacity: 0.18,
   });
   // Subtle inner header & footer accent wash
   page.drawRectangle({
@@ -436,7 +460,7 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
     width: W - (m + 4) * 2,
     height: 10,
     color: style.primary,
-    opacity: 0.04,
+    opacity: 0.12,
   });
   page.drawRectangle({
     x: ox + m + 4,
@@ -444,7 +468,7 @@ function drawPageTint(page: PDFPage, style: PageStyle): void {
     width: W - (m + 4) * 2,
     height: 10,
     color: style.primary,
-    opacity: 0.04,
+    opacity: 0.12,
   });
 }
 
@@ -488,10 +512,40 @@ function drawPageDecorations(
   page: PDFPage,
   style: PageStyle,
   ornamentImg: PDFImage | null = null,
+  pngBorderImg: PDFImage | null = null,
 ): void {
   const { x: ox, y: oy, width: W, height: H } = page.getCropBox();
   const { primary, secondary, borderKind, headerFooterKind } = style;
   const m = BORDER_INSET;
+
+  // Draw PNG border as the main page border (full page coverage)
+  if (pngBorderImg) {
+    const imgAspect = pngBorderImg.height / pngBorderImg.width;
+    const pageAspect = H / W;
+    let drawW, drawH, drawX, drawY;
+
+    if (imgAspect > pageAspect) {
+      // Image is taller - fit to height
+      drawH = H;
+      drawW = H / imgAspect;
+      drawX = ox + (W - drawW) / 2;
+      drawY = oy;
+    } else {
+      // Image is wider - fit to width
+      drawW = W;
+      drawH = W * imgAspect;
+      drawX = ox;
+      drawY = oy + (H - drawH) / 2;
+    }
+
+    page.drawImage(pngBorderImg, {
+      x: drawX,
+      y: drawY,
+      width: drawW,
+      height: drawH,
+      opacity: 0.92,
+    });
+  }
 
   switch (borderKind) {
     case 'double-diamond': {
@@ -1254,8 +1308,22 @@ export async function generatePersonalizedPdf(
     }
   }
 
+  // Load PNG border image for main page border
+  let pngBorderImg: PDFImage | null = null;
+  if (style.pngBorder) {
+    try {
+      const pngBytes = await fetch(assetUrl(`borders/${style.pngBorder}.png`)).then((r) => {
+        if (!r.ok) throw new Error('pngBorder');
+        return r.arrayBuffer();
+      });
+      pngBorderImg = await pdf.embedPng(pngBytes);
+    } catch {
+      pngBorderImg = null;
+    }
+  }
+
   // Apply chosen page style (CropBox-safe border + header/footer accent rules) to Page 1
-  drawPageDecorations(page, style, ornamentImg);
+  drawPageDecorations(page, style, ornamentImg, pngBorderImg);
 
   // 8. Append the untouched body pages, replacing the original cover page,
   // and apply the same matching inside shade + border decorations across all body pages.
@@ -1265,7 +1333,7 @@ export async function generatePersonalizedPdf(
     const copied = await pdf.copyPages(sourceDoc, bodyIndices);
     for (const p of copied) {
       drawPageTint(p, style);
-      drawPageDecorations(p, style, ornamentImg);
+      drawPageDecorations(p, style, ornamentImg, pngBorderImg);
       pdf.addPage(p);
     }
   }
