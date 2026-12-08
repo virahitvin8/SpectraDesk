@@ -83,8 +83,12 @@ function handleSnakePointerMove(event: PointerEvent<HTMLElement>) {
   if (!rect.width || !rect.height) return;
   const x = ((event.clientX - rect.left) / rect.width) * 100;
   const y = ((event.clientY - rect.top) / rect.height) * 100;
+  const sx = ((x - 50) * 0.14).toFixed(1);
+  const sy = ((y - 50) * 0.14).toFixed(1);
   event.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
   event.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+  event.currentTarget.style.setProperty('--sx', `${sx}px`);
+  event.currentTarget.style.setProperty('--sy', `${sy}px`);
 }
 
 export default function App() {
